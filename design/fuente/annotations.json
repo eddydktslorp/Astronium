@@ -1,0 +1,67 @@
+{
+  "annotations": [
+    {
+      "id": "screens-01",
+      "page": "screens.html",
+      "type": "rule",
+      "title": "Una idea por pantalla, un acento por gesto",
+      "detail": "La lámina reúne las vistas clave de Astronium en móvil y escritorio. Cada pantalla tiene una sola acción protagonista y un acento cálido; los colores secundarios acompañan sin competir."
+    },
+    {
+      "id": "screens-02",
+      "page": "screens.html",
+      "type": "logic",
+      "title": "El registro del día es inmediato",
+      "detail": "En Hoy, un toque completa un hábito Sí/No y el botón de suma registra una cantidad. La racha y el progreso se recalculan en el acto; no hay paso de confirmación para una acción corriente."
+    },
+    {
+      "id": "screens-03",
+      "page": "screens.html",
+      "type": "state",
+      "title": "Los estados vacíos enseñan el siguiente paso",
+      "detail": "Cuando todavía no hay registros, las tarjetas muestran una frase breve y la acción disponible. El diario vacío invita a escribir; el progreso sin datos no dibuja una gráfica engañosa."
+    },
+    {
+      "id": "screens-04",
+      "page": "screens.html",
+      "type": "flow",
+      "title": "Dispositivos explica la red local sin cuentas",
+      "detail": "La pantalla de Dispositivos muestra la dirección del portátil, el código de emparejamiento y el código de seguridad TLS. La persona los escribe en Android; no hay registro en la nube ni inicio de sesión."
+    },
+    {
+      "id": "screens-05",
+      "page": "screens.html",
+      "type": "metric",
+      "title": "Progreso cuenta constancia, no premios",
+      "detail": "Las gráficas resumen los últimos 7, 30 o 90 días. El porcentaje grande es el índice de constancia del periodo y las barras comparan hábitos o días; no representan una puntuación moral."
+    },
+    {
+      "id": "tablero-01",
+      "page": "tablero.html",
+      "type": "rule",
+      "title": "La calidez viene de la luz, no del ruido",
+      "detail": "El tablero muestra la base visual: papel cálido, verdes de bosque, tinta legible y acentos dorados o terracota. La paleta busca calma y cercanía; el color no se usa para decorar de más."
+    },
+    {
+      "id": "tablero-02",
+      "page": "tablero.html",
+      "type": "rule",
+      "title": "Fraunces para lo humano; Manrope para la interfaz",
+      "detail": "Los títulos y las frases del diario usan Fraunces con cursivas editoriales. Etiquetas, botones y datos usan Manrope. La jerarquía se logra con tamaño y peso, no con muchos colores."
+    },
+    {
+      "id": "tablero-03",
+      "page": "tablero.html",
+      "type": "flow",
+      "title": "El sistema se presenta en cuatro pantallas móviles",
+      "detail": "La fila de móviles enseña Hoy, Progreso, Diario y Dispositivos como un recorrido: registrar, mirar el patrón, escribir y volver a conectar. Las tarjetas del escritorio amplían la misma jerarquía en dos columnas."
+    },
+    {
+      "id": "tablero-04",
+      "page": "tablero.html",
+      "type": "rule",
+      "title": "El movimiento es una respiración",
+      "detail": "Las transiciones acompañan cambios de estado con entradas suaves y respetan la preferencia de movimiento reducido. Ninguna animación debe robar tiempo al registro de un hábito."
+    }
+  ]
+}

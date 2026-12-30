@@ -1,0 +1,10 @@
+{
+  "format": "astronium-encrypted-backup",
+  "version": 1,
+  "kdf": "PBKDF2-HMAC-SHA256",
+  "iterations": 210000,
+  "salt": "ToNwKb8wMk//xpoqVt6sXQ==",
+  "cipher": "AES-256-GCM",
+  "nonce": "iXmJguwabhowNpqF",
+  "ciphertext": "9WNHgpNw60Kz95RLXO7Lionftb9cPNsoY0QcE8SKw5q0TRQ0rNVvloVwPmSfZDxJd7FVLu0cjyxy4HXPzRs8EYNqUTMpF5gvZYh2fmdWeIHQYEwDyPy4ZZfud72kQCzyeCQc/EBf1vfFd0OMsu4En5ewa0q4YwXU5WXOBNRD0w=="
+}

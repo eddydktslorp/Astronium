@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astronium.local/protocol/v1/operation.schema.json",
+  "title": "Astronium operation v1",
+  "description": "A single idempotent change in the Astronium LAN sync protocol.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "op_id", "device_id", "stamp", "kind", "payload"],
+  "properties": {
+    "v": { "const": 1 },
+    "op_id": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Opaque globally unique operation id. UUIDv7 is recommended."
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 4,
+      "description": "Stable id of the device that authored the operation."
+    },
+    "stamp": { "$ref": "#/$defs/stamp" },
+    "kind": {
+      "enum": [
+        "habit.upsert",
+        "habit.delete",
+        "log.set",
+        "log.add",
+        "diary.set",
+        "diary.delete"
+      ]
+    },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "habit.upsert" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/habitUpsert" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "habit.delete" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/habitDelete" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "log.set" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/logSet" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "log.add" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/logAdd" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "diary.set" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/diarySet" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "diary.delete" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/diaryDelete" } } }
+    }
+  ],
+  "$defs": {
+    "stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_ms", "counter"],
+      "properties": {
+        "wall_ms": { "type": "integer", "minimum": 0 },
+        "counter": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "habitUpsert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "entry_mode", "unit", "target", "step",
+        "icon_key", "color_key", "position", "archived"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 8 },
+        "name": { "type": "string", "minLength": 1 },
+        "entry_mode": { "enum": ["CHECK", "QUANTITY", "DURATION", "SCALE"] },
+        "unit": { "type": "string" },
+        "target": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "icon_key": { "type": "string" },
+        "color_key": { "type": "string" },
+        "position": { "type": "integer", "minimum": 0 },
+        "archived": { "type": "boolean" },
+        "paused": { "type": "boolean" },
+        "schedule_mask": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "weekly_target": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "goal_direction": { "type": "string", "enum": ["at_least", "at_most"], "description": "Optional numeric goal direction; omitted means at_least." },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["changed_on"],
+            "properties": {
+              "changed_on": { "$ref": "#/$defs/date" },
+              "schedule_mask": { "type": "integer", "minimum": 0, "maximum": 127 },
+              "weekly_target": { "type": "integer", "minimum": 0, "maximum": 7 },
+              "target": { "type": ["number", "null"] },
+              "goal_direction": { "type": "string", "enum": ["at_least", "at_most"] }
+            }
+          },
+          "description": "Optional snapshots recorded when schedule, target or goal direction changed."
+        }
+      }
+    },
+    "habitDelete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": { "id": { "type": "string", "minLength": 8 } }
+    },
+    "logSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["habit_id", "date", "value"],
+      "properties": {
+        "habit_id": { "type": "string", "minLength": 8 },
+        "date": { "$ref": "#/$defs/date" },
+        "value": {
+          "type": ["number", "null"],
+          "description": "Daily value. Null clears the record."
+        },
+        "note": {
+          "type": ["string", "null"],
+          "maxLength": 280,
+          "description": "Optional note for this day's record. Omitted preserves the current note; null or an empty string clears it."
+        },
+        "time_minutes": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 1439,
+          "description": "Optional local time as minutes since midnight. Omitted preserves the current time; null clears it."
+        },
+        "tags": {
+          "type": ["array", "null"],
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[^#|]+$" },
+          "uniqueItems": true,
+          "description": "Optional lowercase tags for this day's record. Omitted preserves the current tags; null or an empty array clears them."
+        }
+      }
+    },
+    "logAdd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["habit_id", "date", "delta"],
+      "properties": {
+        "habit_id": { "type": "string", "minLength": 8 },
+        "date": { "$ref": "#/$defs/date" },
+        "delta": { "type": "number" }
+      }
+    },
+    "diarySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "body", "tags"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "body": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[^#|]+$" },
+          "uniqueItems": true
+        },
+        "photo_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "uniqueItems": true,
+          "description": "SHA-256 content ids. Optional for compatibility with older operations; empty means no photos."
+        }
+      }
+    },
+    "diaryDelete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date"],
+      "properties": { "date": { "$ref": "#/$defs/date" } }
+    }
+  }
+}

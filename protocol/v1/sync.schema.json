@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astronium.local/protocol/v1/sync.schema.json",
+  "title": "Astronium LAN sync envelope v1",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" }
+  ],
+  "$defs": {
+    "operation": {
+      "$ref": "operation.schema.json"
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "device_id", "cursor", "operations"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "request" },
+        "device_id": { "type": "string", "minLength": 4 },
+        "cursor": {
+          "type": ["string", "null"],
+          "description": "Opaque cursor last acknowledged by this device; null on first sync."
+        },
+        "operations": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": { "$ref": "#/$defs/operation" }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "device_id", "cursor", "ack", "operations", "full_snapshot_required"],
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "response" },
+        "device_id": { "type": "string", "minLength": 4 },
+        "cursor": { "type": "string" },
+        "ack": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 8 },
+          "description": "Operation ids accepted (or already known) by the host."
+        },
+        "operations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/operation" },
+          "description": "Operations from other devices newer than the request cursor, plus any canonical corrections."
+        },
+        "full_snapshot_required": {
+          "type": "boolean",
+          "description": "True when the cursor is too old or unrecognised; the host expects a fresh bootstrap in the next phase of the protocol."
+        }
+      }
+    }
+  }
+}

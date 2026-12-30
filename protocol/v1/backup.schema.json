@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astronium.local/protocol/v1/backup.schema.json",
+  "title": "Astronium portable backup v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "exported_at", "habits", "logs", "diary"],
+  "properties": {
+    "format": { "const": "astronium-backup" },
+    "version": { "const": 1 },
+    "exported_at": { "type": "string", "minLength": 1 },
+    "habits": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/habit" }
+    },
+    "logs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/log" }
+    },
+    "diary": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diary" }
+    },
+    "photos": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/photo" },
+      "description": "Optional JPEG bytes for photo_ids referenced by the diary. Older backups without this array remain valid."
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "habitChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changed_on"],
+      "properties": {
+        "changed_on": { "$ref": "#/$defs/date" },
+        "schedule_mask": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "weekly_target": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "target": { "type": ["number", "null"] },
+        "goal_direction": { "type": "string", "enum": ["at_least", "at_most"] }
+      }
+    },
+    "habit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "entry_mode", "unit", "target", "step",
+        "icon_key", "color_key", "position", "archived"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 8 },
+        "name": { "type": "string", "minLength": 1 },
+        "entry_mode": { "enum": ["CHECK", "QUANTITY", "DURATION", "SCALE"] },
+        "unit": { "type": "string" },
+        "target": { "type": ["number", "null"] },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "icon_key": { "type": "string" },
+        "color_key": { "type": "string" },
+        "position": { "type": "integer", "minimum": 0 },
+        "archived": { "type": "boolean" },
+        "paused": { "type": "boolean", "description": "Optional. Paused habits keep their history but do not count as active." },
+        "schedule_mask": { "type": "integer", "minimum": 0, "maximum": 127, "description": "Optional weekday bitmask: bit 0 Monday … bit 6 Sunday; 0 means every day." },
+        "weekly_target": { "type": "integer", "minimum": 0, "maximum": 7, "description": "Optional weekly quota: 1–7 days per week; 0 uses the weekday mask." },
+        "goal_direction": { "type": "string", "enum": ["at_least", "at_most"], "description": "Optional numeric goal direction; omitted means at_least." },
+        "history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/habitChange" },
+          "description": "Optional snapshots of schedule, target and goal direction recorded when they change (latest snapshot per day)."
+        }
+      }
+    },
+    "log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["habit_id", "date", "value"],
+      "properties": {
+        "habit_id": { "type": "string", "minLength": 8 },
+        "date": { "$ref": "#/$defs/date" },
+        "value": { "type": "number" },
+        "note": { "type": ["string", "null"], "maxLength": 280 },
+        "time_minutes": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 1439,
+          "description": "Optional local time as minutes since midnight."
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[^#|]+$" },
+          "uniqueItems": true,
+          "description": "Optional lower-case tags for this record."
+        }
+      }
+    },
+    "diary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "body", "tags"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "body": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "photo_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "uniqueItems": true,
+          "description": "Content hashes referenced by the diary. Matching photo bytes may be embedded in the top-level photos array."
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "mime", "data"],
+      "properties": {
+        "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "mime": { "const": "image/jpeg" },
+        "data": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "Standard base64 of the stored JPEG; its SHA-256 must equal hash."
+        }
+      }
+    }
+  }
+}

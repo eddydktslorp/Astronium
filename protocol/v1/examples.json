@@ -1,0 +1,63 @@
+{
+  "operations": [
+    {
+      "v": 1,
+      "op_id": "018f3a2e-7d4b-7c11-9e31-5a2b4c6d8e01",
+      "device_id": "android-lucia-01",
+      "stamp": { "wall_ms": 1798600800000, "counter": 0 },
+      "kind": "log.add",
+      "payload": {
+        "habit_id": "h_water_0001",
+        "date": "2026-12-30",
+        "delta": 1
+      }
+    },
+    {
+      "v": 1,
+      "op_id": "018f3a2e-7d4b-7c11-9e31-5a2b4c6d8e02",
+      "device_id": "android-lucia-01",
+      "stamp": { "wall_ms": 1798601000000, "counter": 0 },
+      "kind": "diary.set",
+      "payload": {
+        "date": "2026-12-30",
+        "body": "La tarde olía a tierra mojada y no tuve prisa por llegar a casa.",
+        "tags": ["calma", "caminar", "familia"]
+      }
+    },
+    {
+      "v": 1,
+      "op_id": "018f3a2e-7d4b-7c11-9e31-5a2b4c6d8e03",
+      "device_id": "desktop-lucia-01",
+      "stamp": { "wall_ms": 1798600100000, "counter": 0 },
+      "kind": "habit.upsert",
+      "payload": {
+        "id": "h_water_0001",
+        "name": "Beber agua",
+        "entry_mode": "QUANTITY",
+        "unit": "vasos",
+        "target": 8,
+        "step": 1,
+        "icon_key": "drop",
+        "color_key": "sky",
+        "position": 1,
+        "archived": false
+      }
+    }
+  ],
+  "request": {
+    "v": 1,
+    "type": "request",
+    "device_id": "android-lucia-01",
+    "cursor": null,
+    "operations": []
+  },
+  "response": {
+    "v": 1,
+    "type": "response",
+    "device_id": "desktop-lucia-01",
+    "cursor": "c_0000000001",
+    "ack": ["018f3a2e-7d4b-7c11-9e31-5a2b4c6d8e01"],
+    "operations": [],
+    "full_snapshot_required": false
+  }
+}

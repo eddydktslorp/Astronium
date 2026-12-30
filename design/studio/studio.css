@@ -1,0 +1,41 @@
+/*
+ * Diseño Studio: tokens de referencia de Astronium.
+ * El escritorio usa los mismos valores en DesktopPalette; Android los usa
+ * mediante StudioProvider (AstroTheme.kt). No requiere JavaScript.
+ */
+:root {
+  --studio-forest: #173f37;
+  --studio-primary: #1d6555;
+  --studio-primary-strong: #154d42;
+  --studio-cream: #f5efe4;
+  --studio-paper: #fffcf6;
+  --studio-ink: #18312b;
+  --studio-ink-soft: #4d6259;
+  --studio-gold: #e1b65d;
+  --studio-accent: #d77550;
+  --studio-radius-sm: 14px;
+  --studio-radius-md: 20px;
+  --studio-radius-lg: 28px;
+  --studio-font-display: "Fraunces", Georgia, serif;
+  --studio-font-ui: "Manrope", system-ui, sans-serif;
+  --studio-space-1: 4px;
+  --studio-space-2: 8px;
+  --studio-space-3: 14px;
+  --studio-space-4: 22px;
+}
+
+[data-studio="astronium"] {
+  background: var(--studio-cream);
+  color: var(--studio-ink);
+  font-family: var(--studio-font-ui);
+}
+
+.studio-ui {
+  border-radius: var(--studio-radius-md);
+  color: var(--studio-ink);
+}
+
+.studio-ui--hero {
+  background: linear-gradient(135deg, var(--studio-forest), var(--studio-primary));
+  border-radius: var(--studio-radius-lg);
+}

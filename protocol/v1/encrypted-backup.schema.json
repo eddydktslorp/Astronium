@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astronium.local/protocol/v1/encrypted-backup.schema.json",
+  "title": "Astronium encrypted backup envelope v1",
+  "description": "AES-256-GCM envelope around a UTF-8 portable backup JSON document. The key is derived with PBKDF2-HMAC-SHA256. Decryption also authenticates the fixed AAD string 'astronium-encrypted-backup:v1'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "kdf", "iterations", "salt", "cipher", "nonce", "ciphertext"
+  ],
+  "properties": {
+    "format": { "const": "astronium-encrypted-backup" },
+    "version": { "const": 1 },
+    "kdf": { "const": "PBKDF2-HMAC-SHA256" },
+    "iterations": { "type": "integer", "minimum": 1, "maximum": 2000000 },
+    "salt": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 24,
+      "maxLength": 24,
+      "description": "Standard base64 of the 16-byte random salt."
+    },
+    "cipher": { "const": "AES-256-GCM" },
+    "nonce": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 16,
+      "maxLength": 16,
+      "description": "Standard base64 of the 12-byte random GCM nonce."
+    },
+    "ciphertext": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 1,
+      "description": "Standard base64 of the AES-GCM ciphertext followed by its 16-byte authentication tag."
+    }
+  }
+}

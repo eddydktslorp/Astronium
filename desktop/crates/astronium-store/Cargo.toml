@@ -1,0 +1,17 @@
+[package]
+name = "astronium-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+astronium-core = { path = "../astronium-core" }
+chrono.workspace = true
+rusqlite.workspace = true
+uuid.workspace = true
+serde_json.workspace = true
+astronium-protocol.workspace = true
+base64.workspace = true
+sha2.workspace = true

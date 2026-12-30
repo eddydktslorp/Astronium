@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="dsh-design" content="web 1440x1100">
+  <title>Astronium · pantallas</title>
+  <style>
+    @font-face{font-family:'Fraunces';src:url('fonts/Fraunces-normal-500.ttf') format('truetype');font-weight:500;font-style:normal;}
+    @font-face{font-family:'Fraunces';src:url('fonts/Fraunces-normal-600.ttf') format('truetype');font-weight:600;font-style:normal;}
+    @font-face{font-family:'Fraunces';src:url('fonts/Fraunces-italic-500.ttf') format('truetype');font-weight:500;font-style:italic;}
+    @font-face{font-family:'Fraunces';src:url('fonts/Fraunces-italic-600.ttf') format('truetype');font-weight:600;font-style:italic;}
+    @font-face{font-family:'Manrope';src:url('fonts/Manrope-normal-400.ttf') format('truetype');font-weight:400;font-style:normal;}
+    @font-face{font-family:'Manrope';src:url('fonts/Manrope-normal-500.ttf') format('truetype');font-weight:500;font-style:normal;}
+    @font-face{font-family:'Manrope';src:url('fonts/Manrope-normal-600.ttf') format('truetype');font-weight:600;font-style:normal;}
+    @font-face{font-family:'Manrope';src:url('fonts/Manrope-normal-700.ttf') format('truetype');font-weight:700;font-style:normal;}
+    @font-face{font-family:'Manrope';src:url('fonts/Manrope-normal-800.ttf') format('truetype');font-weight:800;font-style:normal;}
+
+    :root{
+      --bg:#F5EFE4;
+      --bg-2:#EAF0E7;
+      --surface:#FFFCF6;
+      --surface-2:#EEF2EA;
+      --ink:#18312B;
+      --ink-soft:#4D6259;
+      --ink-muted:#5B6F63;
+      --primary:#1D6555;
+      --primary-strong:#154D42;
+      --on-primary:#FFF9EF;
+      --accent:#D77550;
+      --accent-ink:#A84D30;
+      --gold:#E1B65D;
+      --gold-ink:#8D6A22;
+      --lilac:#82679C;
+      --sky:#477E9C;
+      --rose:#AD5E72;
+      --line:rgba(24,49,43,.10);
+      --line-strong:rgba(24,49,43,.16);
+      --shadow:0 22px 55px rgba(33,48,39,.16), 0 4px 14px rgba(33,48,39,.08);
+      --card-shadow:0 10px 26px rgba(38,48,38,.06);
+    }
+    .dark{
+      --bg:#0B1917;
+      --bg-2:#102521;
+      --surface:#142B26;
+      --surface-2:#1C3831;
+      --ink:#F4EFE5;
+      --ink-soft:#C0D0C4;
+      --ink-muted:#97AEA0;
+      --primary:#7DC8B0;
+      --primary-strong:#9CDAC5;
+      --on-primary:#0B2821;
+      --accent:#F0A07F;
+      --accent-ink:#F4AA87;
+      --gold:#E9C46C;
+      --gold-ink:#E9C46C;
+      --lilac:#C3ABDC;
+      --sky:#8CB8D3;
+      --rose:#E29BB0;
+      --line:rgba(244,239,229,.12);
+      --line-strong:rgba(244,239,229,.19);
+      --shadow:0 26px 65px rgba(0,0,0,.5), 0 4px 16px rgba(0,0,0,.35);
+      --card-shadow:0 12px 30px rgba(0,0,0,.14);
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%}
+    body{font-family:'Manrope',system-ui,sans-serif;background:#D9D5CB;color:var(--ink);padding:40px;display:flex;flex-direction:column;gap:72px;align-items:center}
+    svg{display:block}
+    .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+    .icon.sm{width:15px;height:15px}
+    .icon.xs{width:12px;height:12px}
+    .icon.lg{width:24px;height:24px}
+    button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+    h1,h2,h3,p{margin:0}
+    em{font-family:'Fraunces',serif;font-style:italic;font-weight:500}
+
+    .shot{padding:28px;background:transparent;display:inline-block}
+    .phone{width:406px;height:860px;padding:8px;border-radius:56px;background:linear-gradient(145deg,#213A32,#0B1814);box-shadow:var(--shadow);position:relative}
+    .phone::before{content:"";position:absolute;right:-3px;top:170px;width:3px;height:74px;border-radius:0 3px 3px 0;background:#12231d}
+    .phone::after{content:"";position:absolute;left:-3px;top:152px;width:3px;height:48px;border-radius:3px 0 0 3px;background:#12231d}
+    .screen{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);isolation:isolate}
+    .grain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+    .soft-glow{position:absolute;z-index:0;pointer-events:none;filter:blur(4px)}
+    .statusbar{height:34px;position:relative;z-index:3;padding:12px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;font-weight:800;letter-spacing:.01em}
+    .status-icons{display:flex;align-items:center;gap:5px}
+    .status-icons .icon{width:15px;height:15px;stroke-width:2}
+    .app-body{position:relative;z-index:2;height:calc(100% - 34px);padding:0 22px 102px;overflow:hidden}
+    .eyebrow{font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.13em;text-transform:uppercase}
+    .ink-muted{color:var(--ink-muted)}
+    .ink-soft{color:var(--ink-soft)}
+    .tophead{display:flex;justify-content:space-between;align-items:flex-start;min-height:56px}
+    .tophead .eyebrow{margin-top:1px;margin-bottom:4px}
+    .greet{font-family:'Fraunces',serif;font-weight:500;font-size:40px;line-height:1.08;letter-spacing:-.025em}
+    .top-actions{display:flex;gap:8px;padding-top:3px}
+    .icon-btn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--ink);position:relative}
+    .icon-btn .live-dot{position:absolute;right:8px;bottom:8px;width:5px;height:5px;border-radius:50%;background:#44A47F;box-shadow:0 0 0 2px var(--surface)}
+    .section-row{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}
+    .section-row h3{font-size:14px;font-weight:800;letter-spacing:-.015em}
+    .section-row a,.section-row .link{display:flex;align-items:center;gap:4px;min-height:28px;padding:3px 0;font-size:12px;font-weight:800;color:var(--accent-ink);text-decoration:none}
+    .section-row .link .icon{width:13px;height:13px;stroke-width:2.2}
+
+    /* hero · hoy */
+    .hero-today{margin-top:13px;height:208px;border-radius:30px;overflow:hidden;position:relative;color:var(--on-primary);background:linear-gradient(130deg,#143F37 0%,#1F5B4D 51%,#377962 100%);box-shadow:0 16px 28px rgba(20,63,55,.18)}
+    .hero-today:after{content:"";position:absolute;inset:0;background:radial-gradient(90% 95% at 88% 8%,rgba(250,218,144,.25),transparent 52%),linear-gradient(0deg,rgba(10,33,28,.26),transparent 55%);pointer-events:none}
+    .hero-content{position:relative;z-index:2;height:100%;padding:19px 20px 17px;display:flex;flex-direction:column}
+    .hero-today .eyebrow{color:#F1D18B}
+    .hero-today h2{font-family:'Fraunces',serif;font-weight:500;font-size:40px;line-height:.98;letter-spacing:-.035em;margin-top:6px}
+    .hero-today h2 em{font-weight:500}
+    .hero-art{position:absolute;z-index:1;right:-18px;top:-15px;width:190px;height:242px;opacity:.95;pointer-events:none}
+    .hero-progress{display:flex;align-items:center;gap:12px;margin-top:auto}
+    .ring{width:64px;height:64px;position:relative;display:grid;place-items:center;flex:0 0 auto}
+    .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+    .ring .r-bg{fill:none;stroke:rgba(255,249,239,.19);stroke-width:4}
+    .ring .r-fg{fill:none;stroke:#F1D18B;stroke-width:4;stroke-linecap:round}
+    .ring-label{position:relative;display:flex;align-items:baseline;gap:2px;color:#FFF9EF}
+    .ring-label strong{font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1}
+    .ring-label span{font-size:12px;font-weight:700;opacity:.76}
+    .hero-progress-copy{display:flex;flex-direction:column;gap:3px}
+    .hero-progress-copy strong{font-size:12px;font-weight:800}
+    .hero-progress-copy span{font-size:12px;opacity:.76;line-height:1.35;max-width:160px}
+
+    .habit-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--card-shadow);padding:5px 0}
+    .habit-row{height:62px;display:flex;align-items:center;gap:11px;padding:0 12px;position:relative}
+    .habit-row + .habit-row::before{content:"";position:absolute;top:0;left:57px;right:13px;height:1px;background:var(--line)}
+    .habit-icon{width:37px;height:37px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
+    .habit-icon .icon{width:18px;height:18px;stroke-width:1.9}
+    .hi-peach{background:#F7E3D8;color:#B55F40}
+    .hi-sky{background:#DEEDF0;color:#397B96}
+    .hi-sage{background:#E1EBDD;color:#4D7A65}
+    .hi-gold{background:#F5EBCD;color:#927023}
+    .hi-lilac{background:#EAE2F0;color:#785993}
+    .hi-rose{background:#F4E0E4;color:#9D5668}
+    .habit-copy{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+    .habit-name{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+    .habit-sub{font-size:12px;font-weight:600;color:var(--ink-muted);display:flex;align-items:center;gap:4px;white-space:nowrap}
+    .habit-sub .star{color:#C18F32}
+    .check{width:28px;height:28px;border-radius:50%;border:1.6px solid var(--line-strong);display:grid;place-items:center;flex:0 0 auto;color:transparent}
+    .check .icon{width:14px;height:14px;stroke-width:2.3}
+    .check.done{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+    .add{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--primary)}
+    .add .icon{width:14px;height:14px;stroke-width:2.2}
+    .habit-row.today{background:linear-gradient(90deg,rgba(230,239,225,.52),transparent 78%)}
+
+    .week-peek{margin-top:8px;height:66px;border-radius:23px;border:1px solid var(--line);background:linear-gradient(100deg,var(--surface) 0%,#F5F0E5 100%);box-shadow:var(--card-shadow);display:flex;align-items:center;gap:14px;padding:0 15px 0 17px;overflow:hidden}
+    .week-peek-copy{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+    .week-peek-copy .eyebrow{font-size:12px;color:var(--ink-muted);letter-spacing:.13em}
+    .week-stat{display:flex;align-items:baseline;gap:4px}
+    .week-stat strong{font-family:'Fraunces',serif;font-weight:500;font-size:19px;line-height:1;letter-spacing:-.02em}
+    .week-stat span{font-size:12px;font-weight:700;color:var(--ink-muted)}
+    .week-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:5px;flex:1;height:46px;padding-top:2px}
+    .wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;flex:1;height:100%}
+    .wb i{display:block;width:11px;border-radius:6px;background:#DCE5DC;box-shadow:inset 0 0 0 1px var(--line);min-height:6px}
+    .wb.on i{background:var(--primary)}
+    .wb.gold i{background:#D7A741}
+    .wb em{font-family:'Manrope';font-size:12px;font-style:normal;font-weight:800;color:var(--ink-muted);line-height:1}
+    .diary-cta{margin-top:9px;height:82px;border-radius:25px;border:1px solid rgba(58,93,75,.10);overflow:hidden;position:relative;background:linear-gradient(115deg,#E8F0E5 0%,#F7EBDE 100%);display:flex;align-items:center;padding:0 15px 0 17px;gap:10px}
+    .diary-cta-copy{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;flex:1}
+    .diary-cta .eyebrow{font-size:12px;color:var(--accent-ink);letter-spacing:.14em}
+    .diary-cta h3{font-family:'Fraunces',serif;font-weight:500;font-size:14px;line-height:1.08;letter-spacing:-.015em}
+    .diary-cta-art{width:110px;height:86px;position:relative;flex:0 0 auto;overflow:hidden}
+    .diary-cta-art svg{position:absolute;right:-26px;top:-26px;width:160px;height:160px}
+
+    .bottom-nav{position:absolute;z-index:8;left:16px;right:16px;bottom:15px;height:66px;border-radius:23px;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);box-shadow:0 12px 30px rgba(26,43,35,.13);backdrop-filter:blur(16px);padding:6px;display:flex;justify-content:space-around;align-items:center}
+    .dark .bottom-nav{box-shadow:0 12px 30px rgba(0,0,0,.25)}
+    .nav-item{height:52px;min-width:66px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-muted);font-size:12px;font-weight:800;letter-spacing:.01em}
+    .nav-item .icon{width:20px;height:20px;stroke-width:1.8}
+    .nav-item.active{background:var(--primary);color:var(--on-primary);padding:0 16px}
+    .home-indicator{position:absolute;z-index:9;bottom:5px;left:50%;width:106px;height:4px;margin-left:-53px;border-radius:99px;background:var(--ink);opacity:.25}
+
+    /* progreso */
+    .page-title{font-family:'Fraunces',serif;font-weight:500;font-size:40px;letter-spacing:-.035em;line-height:1}
+    .period-chips{display:flex;gap:5px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:10px 0 13px;width:max-content}
+    .period-chips span{padding:7px 11px;border-radius:11px;font-size:12px;font-weight:700;color:var(--ink-muted);white-space:nowrap}
+    .period-chips .on{background:var(--primary);color:var(--on-primary)}
+    .progress-hero{height:185px;border-radius:28px;position:relative;overflow:hidden;padding:18px 19px;background:linear-gradient(135deg,#12342F 0%,#1A4A3F 52%,#285C51 100%);color:var(--ink);box-shadow:0 16px 30px rgba(0,0,0,.16)}
+    .progress-hero .eyebrow{color:#F1D18B}
+    .big-score{display:flex;align-items:baseline;gap:2px;margin-top:8px;color:#FFF9EF}
+    .big-score strong{font-family:'Fraunces',serif;font-weight:500;font-size:67px;line-height:1;letter-spacing:-.055em}
+    .big-score span{font-family:'Fraunces',serif;font-size:40px;line-height:1;color:#F1D18B}
+    .score-delta{display:inline-flex;align-items:center;gap:4px;margin-top:15px;padding:5px 9px 5px 7px;border-radius:99px;background:rgba(125,200,176,.14);color:#A8DFCE;font-size:12px;font-weight:700}
+    .score-delta .icon{width:12px;height:12px;stroke-width:2.2}
+    .progress-hero .chart-wrap{position:absolute;right:0;bottom:0;width:214px;height:125px;opacity:.98}
+    .progress-hero .chart-wrap .axis-label{font-family:'Manrope';font-size:12px;font-weight:700;fill:rgba(244,239,229,.48)}
+    .section-row.tight{margin-top:15px}
+
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--card-shadow)}
+    .heat-card{padding:13px 15px 11px}
+    .heat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+    .heat-head strong{font-size:12px;font-weight:800}
+    .heat-head span{font-size:12px;font-weight:700;color:var(--ink-muted)}
+    .heat-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:4px;font-size:12px;font-weight:800;color:var(--ink-muted);text-align:center}
+    .heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    .heat-cell{height:19px;border-radius:6px;background:var(--surface-2)}
+    .heat-cell.empty{background:transparent}
+    .heat-cell.l1{background:#21423A}
+    .heat-cell.l2{background:#2C5A4E}
+    .heat-cell.l3{background:#3F7D6B}
+    .heat-cell.l4{background:#72B9A2}
+    .heat-cell.today{box-shadow:0 0 0 1.5px #F1D18B}
+    .heat-legend{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12px;font-weight:700;color:var(--ink-muted)}
+    .legend-dots{display:flex;align-items:center;gap:4px}
+    .legend-dots i{width:10px;height:10px;border-radius:3px;display:block}
+    .d0{background:var(--surface-2)}.d1{background:#21423A}.d2{background:#2C5A4E}.d3{background:#3F7D6B}.d4{background:#72B9A2}
+
+    .progress-list{padding:4px 0;overflow:hidden}
+    .progress-row{height:57px;display:flex;align-items:center;gap:10px;padding:0 13px;position:relative}
+    .progress-row + .progress-row::before{content:"";position:absolute;top:0;left:54px;right:13px;height:1px;background:var(--line)}
+    .progress-row .habit-icon{width:33px;height:33px;border-radius:12px}
+    .progress-row .habit-icon .icon{width:16px;height:16px}
+    .progress-row .habit-name{font-size:12px}
+    .progress-row .habit-sub{font-size:12px}
+    .spark{width:61px;height:26px;margin-left:auto;flex:0 0 auto}
+    .spark path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .pct{width:38px;text-align:right;font-size:12px;font-weight:800;color:var(--ink-soft);flex:0 0 auto}
+    .dark .ink-muted{color:var(--ink-muted)}
+
+    /* diario */
+    .week-strip{display:flex;justify-content:space-between;margin:14px 1px 12px}
+    .day-pill{width:40px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink-muted)}
+    .day-pill .dow{font-size:12px;font-weight:800;letter-spacing:.08em}
+    .day-pill .dom{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink-soft)}
+    .day-pill.active .dow{color:var(--accent-ink)}
+    .day-pill.active .dom{background:var(--primary);color:var(--on-primary);box-shadow:0 5px 12px rgba(29,101,85,.24)}
+    .journal-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:27px;padding:17px 17px 13px;box-shadow:var(--card-shadow);overflow:hidden}
+    .journal-meta{display:flex;justify-content:space-between;align-items:flex-start}
+    .journal-date{font-family:'Fraunces',serif;font-size:40px;font-weight:500;line-height:1;letter-spacing:-.04em}
+    .journal-month{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-muted);margin-top:5px}
+    .journal-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F4E7C8;color:#9B7628}
+    .journal-prompt{margin-top:13px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+    .journal-text{font-family:'Fraunces',serif;font-weight:500;font-size:19px;line-height:1.36;letter-spacing:-.012em;margin-top:5px}
+    .tag-row{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+    .tag{font-size:12px;font-weight:800;color:var(--primary);background:var(--surface-2);padding:5px 9px;border-radius:99px}
+    .journal-photo{height:106px;border-radius:17px;margin-top:12px;overflow:hidden;position:relative;background:linear-gradient(120deg,#E8C8A8 0%,#D29D7C 38%,#8D9D83 62%,#2F6558 100%)}
+    .journal-photo svg{width:100%;height:100%}
+    .previous{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+    .prev-row{height:42px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:0 11px}
+    .prev-thumb{width:25px;height:25px;border-radius:9px;background:linear-gradient(135deg,#D8E7DB,#F3D8BF);flex:0 0 auto}
+    .prev-date{font-size:12px;font-weight:800;color:var(--ink-muted);width:40px;flex:0 0 auto;text-transform:uppercase;letter-spacing:.02em}
+    .prev-title{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prev-arrow{margin-left:auto;color:var(--ink-muted)}
+
+    .month-summary{margin-top:9px;height:76px;display:flex;align-items:center;gap:11px;padding:0 13px 0 16px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:linear-gradient(105deg,#EDF3E9 0%,#F7EEE1 100%);box-shadow:var(--card-shadow)}
+    .month-summary-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px}
+    .month-summary-copy .eyebrow{font-size:12px;color:var(--accent-ink);letter-spacing:.13em}
+    .month-numbers{display:flex;align-items:baseline;gap:5px}
+    .month-numbers strong{font-family:'Fraunces',serif;font-weight:500;font-size:19px;line-height:1}
+    .month-numbers span{font-size:12px;font-weight:700;color:var(--ink-muted);margin-right:4px}
+    .month-summary svg{position:absolute;right:-27px;top:-39px;width:154px;height:154px;opacity:.85}
+    .big-add{width:36px;height:36px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;box-shadow:0 8px 18px rgba(29,101,85,.24)}
+    .big-add .icon{width:17px;height:17px;stroke-width:2.2}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start}
+    .page-head .eyebrow{margin-bottom:4px}
+
+    /* dispositivos */
+    .sync-hero{height:238px;margin-top:14px;border-radius:30px;overflow:hidden;position:relative;padding:18px 20px;color:#FFF9EF;background:linear-gradient(136deg,#113A32 0%,#1D5144 52%,#3B725F 100%);box-shadow:0 16px 30px rgba(20,63,55,.15)}
+    .sync-hero:after{content:"";position:absolute;inset:0;background:radial-gradient(70% 85% at 83% 34%,rgba(244,209,139,.2),transparent 65%);pointer-events:none}
+    .sync-hero-copy{position:relative;z-index:2}
+    .sync-tip{margin-top:10px;height:72px;display:flex;align-items:center;gap:11px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(105deg,#EDF3E9 0%,#F7EEE1 100%);box-shadow:var(--card-shadow)}
+    .sync-tip .habit-icon{width:36px;height:36px;border-radius:12px}
+    .sync-tip-copy{display:flex;flex-direction:column;gap:2px}
+    .sync-tip-title{font-size:12px;font-weight:800}
+    .sync-tip-sub{font-size:12px;font-weight:650;line-height:1.35;color:var(--ink-muted);max-width:254px}
+    .sync-hero .eyebrow{color:#F1D18B;font-size:12px}
+    .sync-hero h2{font-family:'Fraunces',serif;font-weight:500;font-size:40px;line-height:1;letter-spacing:-.03em;margin-top:7px}
+    .sync-hero p{font-size:12px;line-height:1.45;opacity:.76;margin-top:7px;max-width:178px}
+    .sync-art{position:absolute;inset:0;z-index:1;pointer-events:none}
+    .device-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--card-shadow);overflow:hidden}
+    .device-row{height:55px;display:flex;align-items:center;gap:10px;padding:0 13px;position:relative}
+    .device-row + .device-row::before{content:"";position:absolute;top:0;left:55px;right:13px;height:1px;background:var(--line)}
+    .device-row .habit-icon{width:33px;height:33px;border-radius:12px}
+    .device-row .habit-icon .icon{width:17px;height:17px}
+    .device-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+    .device-name{font-size:12px;font-weight:800}
+    .device-type{font-size:12px;font-weight:600;color:var(--ink-muted)}
+    .online-dot{width:7px;height:7px;border-radius:50%;background:#4AA880;margin-left:auto;box-shadow:0 0 0 3px rgba(74,168,128,.12)}
+    .sync-now{margin-top:12px;height:48px;width:100%;border-radius:16px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800;box-shadow:0 11px 19px rgba(29,101,85,.18)}
+    .sync-now .icon{width:16px;height:16px;stroke-width:2}
+    .backup-card{display:flex;align-items:center;gap:11px;margin-top:12px;padding:13px 13px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow)}
+    .backup-card .habit-icon{width:38px;height:38px;border-radius:13px}
+    .backup-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+    .backup-title{font-size:12px;font-weight:800}
+    .backup-sub{font-size:12px;font-weight:600;color:var(--ink-muted);white-space:nowrap}
+    .toggle{width:35px;height:21px;border-radius:99px;background:var(--primary);position:relative;flex:0 0 auto}
+    .toggle:after{content:"";position:absolute;right:3px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--on-primary)}
+    .privacy-note{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:15px;color:var(--ink-muted);font-size:12px;font-weight:700}
+    .privacy-note .icon{width:13px;height:13px}
+    .sync-detail{margin-top:14px;display:flex;align-items:center;gap:8px;color:var(--ink-muted);font-size:12px;font-weight:700}
+    .sync-detail .ok{display:flex;align-items:center;gap:4px;color:var(--primary);font-weight:800}
+    .sync-detail .ok .icon{width:13px;height:13px;stroke-width:2.2}
+    .sync-detail .sep{margin-left:auto;color:var(--ink-muted)}
+
+    /* desktop */
+    .desktop-shot{padding:28px;background:transparent;display:inline-block}
+    .desktop{width:1440px;height:920px;border-radius:24px;overflow:hidden;background:#F5EFE4;box-shadow:0 34px 90px rgba(26,41,33,.28), 0 4px 18px rgba(26,41,33,.12);display:flex;position:relative;color:#18312B;font-family:'Manrope',sans-serif}
+    .desktop .grain{z-index:3;opacity:.045}
+    .d-side{width:248px;flex:0 0 auto;background:linear-gradient(165deg,#183F37 0%,#112D27 100%);color:#F3EDE1;padding:28px 18px 21px;display:flex;flex-direction:column;position:relative;z-index:4}
+    .d-brand{display:flex;align-items:center;gap:10px;padding:0 9px 35px}
+    .d-brand .mark{width:38px;height:38px}
+    .d-word{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:40px;letter-spacing:-.03em;line-height:1}
+    .d-sub{font-size:12px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#C4D1C1;margin-top:4px}
+    .d-nav{display:flex;flex-direction:column;gap:5px}
+    .d-nav-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#8EAA9B;margin:0 12px 8px}
+    .d-nav-item{height:46px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:12px;font-weight:700;color:#C9D8CE;position:relative}
+    .d-nav-item .icon{width:19px;height:19px;stroke-width:1.8}
+    .d-nav-item.active{background:#F3ECDD;color:#183F37}
+    .d-nav-item.active .icon{color:#A76D32}
+    .d-nav-item .nav-dot{width:6px;height:6px;border-radius:50%;background:#87CAB1;margin-left:auto}
+    .d-side-spacer{flex:1}
+    .d-sync-card{border:1px solid rgba(241,226,202,.17);border-radius:17px;padding:12px 12px 11px;background:rgba(255,255,255,.055);margin-bottom:13px}
+    .d-sync-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#F3EDE1}
+    .d-sync-title .icon{width:14px;height:14px;color:#E8C16A}
+    .d-sync-sub{font-size:12px;line-height:1.45;color:#A9BFB2;margin-top:4px}
+    .d-user{display:flex;align-items:center;gap:9px;padding:0 4px}
+    .d-avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#DDA26F;color:#3B251C;font-family:'Fraunces',serif;font-size:14px;font-weight:600}
+    .d-user-name{font-size:12px;font-weight:800}
+    .d-user-copy{font-size:12px;color:#A8BDB1;margin-top:1px}
+    .d-main{flex:1;position:relative;z-index:2;padding:29px 38px 25px;overflow:hidden}
+    .d-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+    .d-top .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--ink-muted);margin-bottom:4px}
+    .d-top h1{font-family:'Fraunces',serif;font-weight:500;font-size:40px;line-height:1;letter-spacing:-.03em}
+    .d-top-actions{display:flex;align-items:center;gap:10px;padding-top:3px}
+    .sync-chip{height:33px;border-radius:99px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#FFFCF6;border:1px solid rgba(24,49,43,.1);font-size:12px;font-weight:700;color:#496056}
+    .sync-chip .dot{width:6px;height:6px;border-radius:50%;background:#4D9B7D}
+    .d-top .icon-btn{width:33px;height:33px;border-radius:50%;background:#FFFCF6;border-color:rgba(24,49,43,.1)}
+    .d-grid{display:grid;grid-template-columns:1.65fr 1fr;grid-template-rows:318px 336px;gap:18px;height:auto}
+    .d-hero{border-radius:28px;overflow:hidden;position:relative;padding:26px 28px;color:#FFF9EF;background:linear-gradient(128deg,#153F37 0%,#1F5B4D 54%,#3E7C64 100%);box-shadow:0 12px 24px rgba(27,68,58,.14)}
+    .d-hero .art{position:absolute;right:-20px;bottom:-35px;width:390px;height:390px;opacity:.95}
+    .d-hero .eyebrow{color:#F1D18B;font-size:12px}
+    .d-hero h2{font-family:'Fraunces',serif;font-weight:500;font-size:40px;line-height:.98;letter-spacing:-.045em;margin-top:10px;max-width:380px}
+    .d-hero p{font-size:12px;line-height:1.45;color:#D4E1D5;max-width:315px;margin-top:12px}
+    .d-hero-bottom{position:absolute;left:28px;bottom:22px;display:flex;align-items:center;gap:11px}
+    .d-hero-bottom .ring{width:63px;height:63px}
+    .d-hero-bottom .ring-label strong{font-size:24px}
+    .d-hero-bottom .copy strong{display:block;font-size:12px;font-weight:800}
+    .d-hero-bottom .copy span{display:block;font-size:12px;color:#C9D9CD;margin-top:2px}
+    .d-card{background:#FFFCF6;border:1px solid rgba(24,49,43,.1);border-radius:26px;box-shadow:0 12px 25px rgba(35,49,38,.06);overflow:hidden;position:relative}
+    .d-card-head{display:flex;justify-content:space-between;align-items:flex-start;padding:17px 18px 0}
+    .d-card-head h3{font-size:14px;font-weight:800;letter-spacing:-.012em}
+    .d-card-head span{display:block;font-size:12px;font-weight:650;color:var(--ink-muted);margin-top:3px}
+    .d-week-chart{padding:4px 16px 0}
+    .d-week-chart svg{width:100%;height:152px;display:block}
+    .d-chart-meta{display:flex;align-items:center;gap:7px;margin-top:0;padding:0 19px}
+    .d-chart-meta strong{font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1}
+    .d-chart-meta span{font-size:12px;font-weight:700;color:var(--ink-muted);margin-top:6px}
+    .d-habits{padding-bottom:6px}
+    .d-habits-head{padding:16px 19px 6px;display:flex;align-items:center;justify-content:space-between}
+    .d-habits-head h3{font-size:14px;font-weight:800}
+    .d-add-link{display:flex;align-items:center;gap:4px;min-height:28px;padding:4px 5px;margin:-4px -5px;border-radius:8px;font-size:12px;font-weight:800;color:#A84D30}
+    .d-habits .habit-row{height:53px;padding:0 17px}
+    .d-habits .habit-row + .habit-row::before{left:64px}
+    .d-habits .habit-icon{width:34px;height:34px;border-radius:12px}
+    .d-habits .habit-icon .icon{width:17px;height:17px}
+    .d-habits .habit-name{font-size:14px}
+    .d-habits .habit-sub{font-size:12px}
+    .d-diary{padding:0;overflow:hidden;background:linear-gradient(145deg,#E8F0E4 0%,#F8ECDE 100%);border:1px solid rgba(58,93,75,.1)}
+    .d-diary .d-card-head{padding:18px 18px 0}
+    .d-diary p{font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1.12;letter-spacing:-.02em;padding:13px 18px 0;max-width:300px}
+    .d-diary .write{margin:15px 18px 0;height:33px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#154D42}
+    .d-diary .write .icon{width:13px;height:13px}
+    .d-diary-art{position:absolute;right:-18px;bottom:-22px;width:194px;height:194px;opacity:.94}
+    .d-footer-line{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--ink-muted);font-size:12px;font-weight:650}
+    .d-footer-line .heart{display:flex;align-items:center;gap:5px}
+
+    /* art */
+    .mark{overflow:visible}
+    .star-shape{fill:#EAC36A}
+
+    /* Escala adaptable de la lámina de maquetas: conserva el tamaño de diseño en escritorio y se reduce sin cortar en pantallas angostas. */
+    @media (max-width:1500px){
+      .desktop-shot{padding:16px;max-width:100%}
+      .desktop{zoom:calc((100vw - 112px) / 1440px)}
+    }
+    @media (max-width:1100px){
+      .desktop-shot{display:none}
+    }
+    @media (max-width:600px){
+      body{padding:12px 8px;gap:44px}
+      .shot{padding:6px;max-width:100%}
+      .shot .phone{zoom:calc((100vw - 28px) / 406px)}
+      .desktop-shot{padding:4px}
+      .desktop{zoom:calc((100vw - 24px) / 1440px)}
+    }
+  </style>
+</head>
+<body>
+  <!-- icon + mark symbols -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.3 12 4.2l8.5 7.1V19a1.6 1.6 0 0 1-1.6 1.6h-3.8v-6.1H8.9v6.1H5.1A1.6 1.6 0 0 1 3.5 19z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.8C12.4 3.4 5.5 6.5 4 12.7c-.8 3.3 1.4 6.4 4.7 6.7 6.4.6 10-6 11.8-15.6Z"/><path d="M4.8 20c2.7-5.5 6.4-9 12.5-12.1"/></symbol>
+    <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 2 5-7"/><path d="M16 6h3v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.4C10.2 4.9 7.7 4.4 4 4.8v13.6c3.7-.4 6.2.1 8 1.6 1.8-1.5 4.3-2 8-1.6V4.8c-3.7-.4-6.2.1-8 1.6Z"/><path d="M12 6.5V20"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 7.5v4.8h-4.8"/><path d="M4 16.5v-4.8h4.8"/><path d="M6.1 8.2A7.2 7.2 0 0 1 19.9 12"/><path d="M17.9 15.8A7.2 7.2 0 0 1 4.1 12"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.2a7.8 7.8 0 0 0 .1-2.4l2-1.4-2-3.5-2.3.9a7.5 7.5 0 0 0-2-1.2L14.7 3h-4l-.3 2.6a7.5 7.5 0 0 0-2 1.2l-2.3-.9-2 3.5 2 1.4a7.8 7.8 0 0 0 .1 2.4l-2 1.4 2 3.5 2.3-.9a7.5 7.5 0 0 0 2 1.2l.3 2.6h4l.3-2.6a7.5 7.5 0 0 0 2-1.2l2.3.9 2-3.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5C9 8 6.5 11.3 6.5 14.7a5.5 5.5 0 0 0 11 0C17.5 11.3 15 8 12 3.5Z"/><path d="M9.3 15a2.7 2.7 0 0 0 2.3 2.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.8 15.6A8.6 8.6 0 0 1 8.4 4.2a8.7 8.7 0 1 0 11.4 11.4Z"/><path d="M17 4.8v3M15.5 6.3h3"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m15.2 4.4 4.4 4.4L8 20.4l-5.2 1 1-5.2L15.2 4.4Z"/><path d="m13.6 6 4.4 4.4"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14.5" cy="4.3" r="1.6"/><path d="m12.4 8.1-1.2 5.3 3 2.6.7 4.4"/><path d="m16.1 10.2-1.7 5.8-3.7 4.4"/><path d="m8.7 11.8 2.5-3.7 2.6 1.9 2.8-.4"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.9 2.4 6.8 7.3 7.5-4.9.6-6.7 2.5-7.3 7.4-.6-4.9-2.4-6.8-7.3-7.4 4.9-.7 6.7-2.6 7.3-7.5Z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9.3a12 12 0 0 1 16 0M7 12.5a7.7 7.7 0 0 1 10 0M9.8 15.7a3.2 3.2 0 0 1 4.4 0"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 28 16"><rect x="2" y="3" width="21" height="10" rx="3"/><path d="M25 6v4"/><rect x="5" y="5.8" width="14" height="4.4" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 20 16"><path d="M3 13v-2M8 13V8M13 13V4M18 13V1" stroke-width="2.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 3.9 1.9c-.9.7-1.6 1.2-1.6 2.2M12 16.7h.01"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+  </svg>
+
+  <!-- 01 · HOY -->
+  <div class="shot" data-shot="hoy">
+    <div class="phone">
+      <div class="screen">
+        <div class="grain"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icon" viewBox="0 0 20 16"><use href="#i-signal"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-wifi"/></svg>
+            <svg class="icon" viewBox="0 0 28 16"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="app-body">
+          <header class="tophead">
+            <div>
+              <div class="eyebrow ink-muted">MIÉRCOLES · 30 DE DICIEMBRE</div>
+              <h1 class="greet">Buenos días, Lucía</h1>
+            </div>
+            <div class="top-actions">
+              <button class="icon-btn" aria-label="Sincronización"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sync"/></svg><span class="live-dot"></span></button>
+              <button class="icon-btn" aria-label="Ajustes"><svg class="icon" viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
+            </div>
+          </header>
+
+          <section class="hero-today">
+            <svg class="hero-art" viewBox="0 0 190 242" aria-hidden="true">
+              <defs>
+                <radialGradient id="seedGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F9DC94" stop-opacity=".55"/><stop offset="1" stop-color="#F9DC94" stop-opacity="0"/></radialGradient>
+                <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BBD0A8"/><stop offset="1" stop-color="#4E8B74"/></linearGradient>
+              </defs>
+              <circle cx="137" cy="56" r="77" fill="url(#seedGlow)"/>
+              <path d="M150 242C148 190 146 126 164 42" fill="none" stroke="#D7E5CC" stroke-opacity=".5" stroke-width="1.4"/>
+              <path d="M158 102c29-5 40 14 37 40-26 1-38-13-37-40Z" fill="url(#leafG)" opacity=".36"/>
+              <path d="M152 151c-29-3-41 13-41 36 24 6 39-5 41-36Z" fill="url(#leafG)" opacity=".52"/>
+              <path d="M149 190c26-5 40 6 45 31-23 9-39 1-45-31Z" fill="url(#leafG)" opacity=".25"/>
+              <path d="M148 211c-22 1-33 13-39 31 21 9 35 1 39-31Z" fill="#A9C4A3" opacity=".15"/>
+              <g fill="#F6D486">
+                <path d="M165 34c1.7 8.3 4.3 11 12.6 12.7-8.3 1.7-10.9 4.4-12.6 12.6-1.7-8.2-4.4-10.9-12.6-12.6 8.2-1.7 10.9-4.4 12.6-12.7Z"/>
+                <circle cx="103" cy="78" r="1.8" opacity=".8"/>
+                <circle cx="175" cy="87" r="1.2" opacity=".6"/>
+                <circle cx="121" cy="39" r="1.1" opacity=".55"/>
+                <circle cx="148" cy="131" r="1" opacity=".45"/>
+              </g>
+            </svg>
+            <div class="hero-content">
+              <span class="eyebrow">TU DÍA</span>
+              <h2>Un día<br><em>a la vez.</em></h2>
+              <div class="hero-progress">
+                <div class="ring">
+                  <svg viewBox="0 0 64 64">
+                    <circle class="r-bg" cx="32" cy="32" r="26"/>
+                    <circle class="r-fg" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="54.45"/>
+                  </svg>
+                  <div class="ring-label"><strong>4</strong><span>/6</span></div>
+                </div>
+                <div class="hero-progress-copy">
+                  <strong>Muy buen ritmo</strong>
+                  <span>Te quedan 2 hábitos por disfrutar.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="section-row">
+            <h3>Tus hábitos</h3>
+            <a href="#">Ver todos <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="habit-card">
+            <div class="habit-row">
+              <div class="habit-icon hi-peach"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+              <div class="habit-copy">
+                <div class="habit-name">Leer 20 minutos</div>
+                <div class="habit-sub"><svg class="icon xs star" viewBox="0 0 24 24"><use href="#i-star"/></svg>12 días de racha</div>
+              </div>
+              <div class="check done"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+            </div>
+            <div class="habit-row today">
+              <div class="habit-icon hi-sky"><svg class="icon" viewBox="0 0 24 24"><use href="#i-drop"/></svg></div>
+              <div class="habit-copy">
+                <div class="habit-name">Beber agua</div>
+                <div class="habit-sub">6 de 8 vasos · hoy</div>
+              </div>
+              <button class="add" aria-label="Añadir un vaso"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="habit-row">
+              <div class="habit-icon hi-sage"><svg class="icon" viewBox="0 0 24 24"><use href="#i-walk"/></svg></div>
+              <div class="habit-copy">
+                <div class="habit-name">Caminar al aire libre</div>
+                <div class="habit-sub">20 minutos · cualquier momento</div>
+              </div>
+              <div class="check"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+            </div>
+          </div>
+
+          <div class="week-peek">
+            <div class="week-peek-copy">
+              <span class="eyebrow">TU SEMANA</span>
+              <div class="week-stat"><strong>5 de 7</strong><span>días activos</span></div>
+            </div>
+            <div class="week-bars" aria-hidden="true">
+              <span class="wb on"><i style="height:68%"></i><em>J</em></span>
+              <span class="wb on"><i style="height:88%"></i><em>V</em></span>
+              <span class="wb on"><i style="height:44%"></i><em>S</em></span>
+              <span class="wb on"><i style="height:95%"></i><em>D</em></span>
+              <span class="wb on"><i style="height:58%"></i><em>L</em></span>
+              <span class="wb"><i style="height:22%"></i><em>M</em></span>
+              <span class="wb gold"><i style="height:78%"></i><em>X</em></span>
+            </div>
+          </div>
+
+          <div class="diary-cta">
+            <div class="diary-cta-copy">
+              <span class="eyebrow">DIARIO · 2 MIN</span>
+              <h3>¿Qué quieres recordar de hoy?</h3>
+            </div>
+            <div class="diary-cta-art">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="87" cy="87" r="65" fill="#F3C887" opacity=".6"/>
+                <path d="M16 149c22-51 57-77 110-92" fill="none" stroke="#437661" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+                <path d="M75 113c-26-18-37-8-45 14 22 12 40 8 45-14Z" fill="#7FA68A" opacity=".75"/>
+                <path d="M102 95c10-29 26-37 47-35 2 23-12 37-47 35Z" fill="#B0C48E" opacity=".9"/>
+                <path d="M119 79c0-15 7-23 21-28 8 13 3 25-21 28Z" fill="#547F68" opacity=".8"/>
+                <circle cx="60" cy="48" r="2.4" fill="#E6B24C"/>
+                <circle cx="126" cy="51" r="1.4" fill="#E6B24C"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Navegación principal">
+          <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><use href="#i-home"/></svg><span>Hoy</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-leaf"/></svg><span>Hábitos</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-progress"/></svg><span>Progreso</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg><span>Diario</span></div>
+        </nav>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 · PROGRESO -->
+  <div class="shot" data-shot="progreso">
+    <div class="phone dark">
+      <div class="screen">
+        <div class="grain"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icon" viewBox="0 0 20 16"><use href="#i-signal"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-wifi"/></svg>
+            <svg class="icon" viewBox="0 0 28 16"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="app-body">
+          <header class="tophead">
+            <div>
+              <div class="eyebrow ink-muted">TU RITMO</div>
+              <h1 class="page-title">Progreso</h1>
+            </div>
+            <div class="top-actions"><button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-calendar"/></svg></button></div>
+          </header>
+
+          <div class="period-chips">
+            <span>7 días</span><span class="on">30 días</span><span>90 días</span><span>Todo</span>
+          </div>
+
+          <section class="progress-hero">
+            <div class="eyebrow">CONSTANCIA</div>
+            <div class="big-score"><strong>82</strong><span>%</span></div>
+            <div class="score-delta"><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow-up"/></svg>8% frente al mes pasado</div>
+            <div class="chart-wrap">
+              <svg viewBox="0 0 214 125" aria-hidden="true">
+                <defs>
+                  <linearGradient id="areaFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#82CBB0" stop-opacity=".38"/><stop offset="1" stop-color="#82CBB0" stop-opacity="0"/></linearGradient>
+                </defs>
+                <path d="M0 97C22 80 37 93 53 78S84 68 102 58s24 11 40-6 34-22 50-30l22-9v112H0Z" fill="url(#areaFade)"/>
+                <path d="M0 97C22 80 37 93 53 78S84 68 102 58s24 11 40-6 34-22 50-30l22-9" fill="none" stroke="#90D6BA" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M0 56h214" stroke="#F2DB9F" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 5"/>
+                <circle cx="102" cy="58" r="3.5" fill="#F1D18B" stroke="#173F37" stroke-width="2"/>
+                <circle cx="192" cy="22" r="3.5" fill="#F1D18B" stroke="#173F37" stroke-width="2"/>
+                <text class="axis-label" x="5" y="118">01</text><text class="axis-label" x="98" y="118">15</text><text class="axis-label" x="184" y="118">30</text>
+              </svg>
+            </div>
+          </section>
+
+          <div class="section-row tight">
+            <h3>Mapa de constancia</h3>
+            <span class="link" style="color:var(--ink-muted)">Diciembre</span>
+          </div>
+          <div class="card heat-card">
+            <div class="heat-head"><strong>Un mes de pequeños pasos</strong><span>24 de 31 días</span></div>
+            <div class="heat-week"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+            <div class="heat-grid">
+              <i class="heat-cell empty"></i>
+              <i class="heat-cell l2"></i><i class="heat-cell l3"></i><i class="heat-cell l1"></i><i class="heat-cell l3"></i><i class="heat-cell l4"></i><i class="heat-cell l2"></i>
+              <i class="heat-cell l3"></i><i class="heat-cell l1"></i><i class="heat-cell l2"></i><i class="heat-cell l4"></i><i class="heat-cell l3"></i><i class="heat-cell l2"></i><i class="heat-cell l1"></i>
+              <i class="heat-cell l2"></i><i class="heat-cell l4"></i><i class="heat-cell l3"></i><i class="heat-cell l2"></i><i class="heat-cell l1"></i><i class="heat-cell l3"></i><i class="heat-cell l3"></i>
+              <i class="heat-cell l4"></i><i class="heat-cell l2"></i><i class="heat-cell l3"></i><i class="heat-cell l1"></i><i class="heat-cell l2"></i><i class="heat-cell l4"></i><i class="heat-cell l2"></i>
+              <i class="heat-cell l3"></i><i class="heat-cell l2"></i><i class="heat-cell l4 today"></i><i class="heat-cell l2"></i><i class="heat-cell empty"></i><i class="heat-cell empty"></i><i class="heat-cell empty"></i>
+            </div>
+            <div class="heat-legend"><span>Menos constancia</span><span class="legend-dots"><i class="d0"></i><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i></span><span>Más</span></div>
+          </div>
+
+          <div class="section-row tight">
+            <h3>Tus hábitos</h3>
+            <span class="link" style="color:var(--ink-muted)">Ver todos</span>
+          </div>
+          <div class="card progress-list">
+            <div class="progress-row">
+              <div class="habit-icon hi-peach"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Leer 20 minutos</div><div class="habit-sub">12 días de racha</div></div>
+              <svg class="spark" viewBox="0 0 61 26"><path d="M2 19 10 15 18 17 26 9 34 11 43 5 52 8 59 3" stroke="#EAA789"/></svg>
+              <div class="pct">86%</div>
+            </div>
+            <div class="progress-row">
+              <div class="habit-icon hi-sky"><svg class="icon" viewBox="0 0 24 24"><use href="#i-drop"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Beber agua</div><div class="habit-sub">5 días de racha</div></div>
+              <svg class="spark" viewBox="0 0 61 26"><path d="M2 17 10 18 18 12 26 15 34 9 43 12 52 7 59 9" stroke="#8CB8D3"/></svg>
+              <div class="pct">74%</div>
+            </div>
+          </div>
+        </div>
+        <nav class="bottom-nav" aria-label="Navegación principal">
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-home"/></svg><span>Hoy</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-leaf"/></svg><span>Hábitos</span></div>
+          <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><use href="#i-progress"/></svg><span>Progreso</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg><span>Diario</span></div>
+        </nav>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 · DIARIO -->
+  <div class="shot" data-shot="diario">
+    <div class="phone">
+      <div class="screen">
+        <div class="grain"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icon" viewBox="0 0 20 16"><use href="#i-signal"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-wifi"/></svg>
+            <svg class="icon" viewBox="0 0 28 16"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="app-body">
+          <header class="page-head">
+            <div>
+              <div class="eyebrow ink-muted">TU CUADERNO</div>
+              <h1 class="page-title">Diario</h1>
+            </div>
+            <button class="big-add" aria-label="Nueva entrada"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          </header>
+
+          <div class="week-strip">
+            <div class="day-pill"><span class="dow">L</span><span class="dom">28</span></div>
+            <div class="day-pill"><span class="dow">M</span><span class="dom">29</span></div>
+            <div class="day-pill active"><span class="dow">X</span><span class="dom">30</span></div>
+            <div class="day-pill"><span class="dow">J</span><span class="dom">31</span></div>
+            <div class="day-pill"><span class="dow">V</span><span class="dom">1</span></div>
+            <div class="day-pill"><span class="dow">S</span><span class="dom">2</span></div>
+            <div class="day-pill"><span class="dow">D</span><span class="dom">3</span></div>
+          </div>
+
+          <article class="journal-card">
+            <div class="journal-meta">
+              <div>
+                <div class="journal-date">30</div>
+                <div class="journal-month">Diciembre · miércoles</div>
+              </div>
+              <div class="journal-mark"><svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+            </div>
+            <div class="journal-prompt">HOY ME QUEDÓ...</div>
+            <p class="journal-text">La tarde olía a tierra mojada y, por primera vez en semanas, no tuve prisa por llegar a casa.</p>
+            <div class="tag-row"><span class="tag"># calma</span><span class="tag"># caminar</span><span class="tag"># familia</span></div>
+            <div class="journal-photo">
+              <svg viewBox="0 0 330 106" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="skyPhoto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8DFB9"/><stop offset=".42" stop-color="#E6B48D"/><stop offset="1" stop-color="#567C6D"/></linearGradient>
+                  <linearGradient id="hillPhoto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#557C6B" stop-opacity=".48"/><stop offset="1" stop-color="#173F35" stop-opacity=".92"/></linearGradient>
+                </defs>
+                <rect width="330" height="106" fill="url(#skyPhoto)"/>
+                <circle cx="226" cy="35" r="20" fill="#F7D68F" opacity=".9"/>
+                <path d="M0 100c43-19 71-21 111-6 49 16 80-4 118-29 35-21 69-17 101-8v49H0Z" fill="url(#hillPhoto)"/>
+                <path d="M0 105c49-34 93-26 130-7 45 22 86-7 119-34 20-17 49-17 81-11v52Z" fill="#224D41" opacity=".82"/>
+                <g stroke="#E6E7CF" stroke-width="1.3" stroke-linecap="round" opacity=".65" fill="none">
+                  <path d="M15 92c12-32 16-54 30-73"/><path d="M38 33c9 9 13 19 15 29"/><path d="M33 46c-8 2-13 6-17 13"/><path d="M310 100c-8-24-2-51 10-73"/><path d="M320 48c-8 4-12 11-15 20"/><path d="M318 64c7 3 12 8 14 15"/>
+                </g>
+                <g fill="#F5D58D"><circle cx="61" cy="19" r="1.5"/><circle cx="180" cy="20" r="1"/><circle cx="282" cy="24" r="1.2"/></g>
+              </svg>
+            </div>
+          </article>
+
+          <div class="section-row"><h3>Días anteriores</h3><span class="link" style="color:var(--ink-muted)">Ver todo</span></div>
+          <div class="previous">
+            <div class="prev-row"><span class="prev-thumb"></span><span class="prev-date">29 dic</span><span class="prev-title">Una caminata al atardecer</span><svg class="icon sm prev-arrow" viewBox="0 0 24 24"><use href="#i-chevron-right"/></svg></div>
+            <div class="prev-row"><span class="prev-thumb" style="background:linear-gradient(135deg,#F1DFCC,#D9B6A6)"></span><span class="prev-date">28 dic</span><span class="prev-title">Domingo sin prisa</span><svg class="icon sm prev-arrow" viewBox="0 0 24 24"><use href="#i-chevron-right"/></svg></div>
+          </div>
+
+          <div class="month-summary">
+            <div class="month-summary-copy">
+              <span class="eyebrow">DICIEMBRE EN PALABRAS</span>
+              <div class="month-numbers"><strong>18</strong><span>entradas</span><strong>4</strong><span>fotos</span><strong>9</strong><span>etiquetas</span></div>
+            </div>
+            <svg viewBox="0 0 154 154" aria-hidden="true">
+              <circle cx="88" cy="79" r="63" fill="#F1C987" opacity=".4"/>
+              <path d="M9 148c27-57 60-83 133-103" fill="none" stroke="#467563" stroke-width="2.4" stroke-linecap="round" opacity=".52"/>
+              <path d="M92 110c-27-13-42 0-48 26 23 10 40 2 48-26Z" fill="#7DA58A" opacity=".65"/>
+              <path d="M112 96c17-29 38-37 58-29-1 25-20 36-58 29Z" fill="#A6BF8D" opacity=".9"/>
+            </svg>
+          </div>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Navegación principal">
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-home"/></svg><span>Hoy</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-leaf"/></svg><span>Hábitos</span></div>
+          <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-progress"/></svg><span>Progreso</span></div>
+          <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg><span>Diario</span></div>
+        </nav>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 · DISPOSITIVOS -->
+  <div class="shot" data-shot="dispositivos">
+    <div class="phone">
+      <div class="screen">
+        <div class="grain"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons">
+            <svg class="icon" viewBox="0 0 20 16"><use href="#i-signal"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-wifi"/></svg>
+            <svg class="icon" viewBox="0 0 28 16"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+        <div class="app-body" style="padding-bottom:20px">
+          <header class="page-head">
+            <div>
+              <div class="eyebrow ink-muted">AJUSTES · SINCRONIZACIÓN</div>
+              <h1 class="page-title" style="font-size:40px">Tus dispositivos</h1>
+            </div>
+            <button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow-left"/></svg></button>
+          </header>
+
+          <section class="sync-hero">
+            <svg class="sync-art" viewBox="0 0 350 238" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="syncGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F7D78E" stop-opacity=".68"/><stop offset="1" stop-color="#F7D78E" stop-opacity="0"/></radialGradient>
+                <linearGradient id="syncLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8C89E"/><stop offset="1" stop-color="#4E8B73"/></linearGradient>
+              </defs>
+              <circle cx="226" cy="117" r="100" fill="url(#syncGlow)" opacity=".65"/>
+              <path d="M85 185C142 81 247 65 301 161" fill="none" stroke="#CCE3C7" stroke-width="1.5" stroke-opacity=".65" stroke-dasharray="2.5 6"/>
+              <path d="M78 183c50-56 102-75 156-68 42 5 66 32 74 76" fill="none" stroke="#E3D9B2" stroke-width="1.1" stroke-opacity=".42"/>
+              <g opacity=".78">
+                <path d="M241 114c31-17 47-4 54 27-27 11-47 1-54-27Z" fill="url(#syncLeaf)"/>
+                <path d="M194 98c-20-26-7-45 24-54 14 24 4 44-24 54Z" fill="url(#syncLeaf)" opacity=".64"/>
+                <path d="M293 162c15 16 17 31 4 49-16-12-21-28-4-49Z" fill="#88B59D" opacity=".62"/>
+                <path d="M174 188c-22-9-32-24-31-45 22 9 33 24 31 45Z" fill="#78A38E" opacity=".52"/>
+              </g>
+              <g fill="#F8D88F">
+                <path d="M226 112c2.1 10.2 5.4 13.5 15.5 15.6-10.1 2.1-13.4 5.4-15.5 15.5-2.1-10.1-5.4-13.4-15.5-15.5 10.1-2.1 13.4-5.4 15.5-15.6Z"/>
+                <circle cx="165" cy="81" r="1.6" opacity=".8"/><circle cx="291" cy="83" r="1.4" opacity=".7"/><circle cx="233" cy="59" r="1" opacity=".55"/>
+              </g>
+              <g transform="translate(72 151)">
+                <rect width="47" height="79" rx="10" fill="#163F36" stroke="#F4E8CF" stroke-opacity=".8" stroke-width="1.5"/>
+                <rect x="6" y="10" width="35" height="50" rx="4" fill="#8CBCA4" fill-opacity=".22"/>
+                <rect x="15" y="68" width="17" height="2" rx="1" fill="#F4E8CF" fill-opacity=".5"/>
+                <circle cx="23.5" cy="35" r="7" fill="#E6BE69" fill-opacity=".9"/>
+                <path d="M23.5 28c1.1 4 2.5 5.4 6.5 6.5-4 1.1-5.4 2.5-6.5 6.5-1.1-4-2.5-5.4-6.5-6.5 4-1.1 5.4-2.5 6.5-6.5Z" fill="#1D5144"/>
+              </g>
+              <g transform="translate(240 168)">
+                <rect width="76" height="54" rx="7" fill="#173C35" stroke="#F4E8CF" stroke-opacity=".85" stroke-width="1.5"/>
+                <rect x="6" y="7" width="64" height="39" rx="2.5" fill="#85B59F" fill-opacity=".18"/>
+                <path d="M0 55h76l8 7H-8Z" fill="#E8D9BB" fill-opacity=".84"/>
+                <path d="M8 13h24M8 20h18M38 12h24M38 19h16" stroke="#E8D9BB" stroke-opacity=".45" stroke-linecap="round"/>
+                <rect x="38" y="27" width="24" height="11" rx="3" fill="#E5BF6C" fill-opacity=".72"/>
+              </g>
+            </svg>
+            <div class="sync-hero-copy">
+              <div class="eyebrow">CERCA, AUNQUE NO EN LA NUBE</div>
+              <h2>Tus datos,<br><em>en casa.</em></h2>
+            </div>
+          </section>
+
+          <div class="sync-detail"><span class="ok"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg>Al día</span><span>· sincronizado hace 2 min</span><span class="sep">Solo por Wi-Fi</span></div>
+          <button class="sync-now"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sync"/></svg>Sincronizar ahora</button>
+
+          <div class="device-card" style="margin-top:12px">
+            <div class="device-row">
+              <div class="habit-icon hi-sky"><svg class="icon" viewBox="0 0 24 24"><use href="#i-phone"/></svg></div>
+              <div class="device-copy"><span class="device-name">Este teléfono</span><span class="device-type">Cliente · Android</span></div>
+              <span class="online-dot"></span>
+            </div>
+            <div class="device-row">
+              <div class="habit-icon hi-gold"><svg class="icon" viewBox="0 0 24 24"><use href="#i-screen"/></svg></div>
+              <div class="device-copy"><span class="device-name">Portátil de Lucía</span><span class="device-type">Anfitrión · en tu red</span></div>
+              <span class="online-dot"></span>
+            </div>
+          </div>
+
+          <div class="backup-card">
+            <div class="habit-icon hi-sage"><svg class="icon" viewBox="0 0 24 24"><use href="#i-folder"/></svg></div>
+            <div class="backup-copy"><span class="backup-title">Respaldo automático</span><span class="backup-sub">Cada día · 3 copias guardadas</span></div>
+            <span class="toggle"></span>
+          </div>
+
+          <div class="sync-tip">
+            <div class="habit-icon hi-gold"><svg class="icon" viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
+            <div class="sync-tip-copy">
+              <span class="sync-tip-title">Tus datos no salen de casa</span>
+              <span class="sync-tip-sub">Viajan cifrados por tu Wi-Fi y se guardan en tus dispositivos.</span>
+            </div>
+          </div>
+
+          <div class="privacy-note"><svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Sin cuentas, sin nube. Solo tu red local.</div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 · ESCRITORIO -->
+  <div class="desktop-shot" data-shot="escritorio">
+    <div class="desktop">
+      <div class="grain"></div>
+      <aside class="d-side">
+        <div class="d-brand">
+          <svg class="mark" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18.5" fill="#F5EBD7" fill-opacity=".08" stroke="#F5EBD7" stroke-opacity=".25"/>
+            <path d="M20 5c2.1 9.5 4.7 12.5 14.2 15-9.5 2.1-12.1 5.2-14.2 14.7-2.1-9.5-4.7-12.6-14.2-14.7C15.3 17.5 17.9 14.5 20 5Z" fill="#E9C26D"/>
+            <path d="M20 25c3.8-4.8 8-4.7 13-1.1-4.7 4.8-9.1 4.8-13 1.1Z" fill="#93BDA5"/>
+            <path d="M19 26c-3.7-4.4-7.4-4.7-12.5-1.8 4.5 4.6 8.8 4.9 12.5 1.8Z" fill="#5F917B"/>
+          </svg>
+          <div><div class="d-word">astronium</div></div>
+        </div>
+        <div class="d-nav">
+          <div class="d-nav-label">Tu espacio</div>
+          <div class="d-nav-item active"><svg class="icon" viewBox="0 0 24 24"><use href="#i-home"/></svg>Hoy</div>
+          <div class="d-nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-leaf"/></svg>Hábitos</div>
+          <div class="d-nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-progress"/></svg>Progreso</div>
+          <div class="d-nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg>Diario</div>
+          <div class="d-nav-label" style="margin-top:24px">Tu red</div>
+          <div class="d-nav-item"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sync"/></svg>Dispositivos<span class="nav-dot"></span></div>
+        </div>
+        <div class="d-side-spacer"></div>
+        <div class="d-sync-card">
+          <div class="d-sync-title"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sync"/></svg>Sincronización al día</div>
+          <div class="d-sync-sub">Tu portátil es el anfitrión. El teléfono de Lucía se sincronizó hace 2 minutos.</div>
+        </div>
+        <div class="d-user">
+          <div class="d-avatar">L</div>
+          <div><div class="d-user-name">Lucía</div><div class="d-user-copy">Tu espacio local</div></div>
+        </div>
+      </aside>
+      <main class="d-main">
+        <header class="d-top">
+          <div><div class="eyebrow">MIÉRCOLES · 30 DE DICIEMBRE</div><h1>Buenos días, Lucía</h1></div>
+          <div class="d-top-actions">
+            <div class="sync-chip"><span class="dot"></span>Al día · hace 2 min</div>
+            <button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
+          </div>
+        </header>
+        <div class="d-grid">
+          <section class="d-hero">
+            <svg class="art" viewBox="0 0 390 390" aria-hidden="true">
+              <defs>
+                <radialGradient id="dSeedGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F1D18B" stop-opacity=".42"/><stop offset="1" stop-color="#F1D18B" stop-opacity="0"/></radialGradient>
+                <linearGradient id="dLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9CDA5"/><stop offset="1" stop-color="#4B876F"/></linearGradient>
+              </defs>
+              <circle cx="254" cy="186" r="160" fill="url(#dSeedGlow)"/>
+              <path d="M288 400C276 285 267 198 297 78" fill="none" stroke="#DCE8D2" stroke-opacity=".48" stroke-width="1.6"/>
+              <path d="M283 203c55-10 83 22 77 83-51-1-79-27-77-83Z" fill="url(#dLeaf)" opacity=".31"/>
+              <path d="M286 289c-48-6-74 24-85 76 48 3 79-22 85-76Z" fill="url(#dLeaf)" opacity=".47"/>
+              <path d="M270 351c48-9 75 16 86 64-45 18-79 0-86-64Z" fill="url(#dLeaf)" opacity=".26"/>
+              <path d="M254 339c-27 6-47 23-55 49 31 10 51-5 55-49Z" fill="#B2C99D" opacity=".17"/>
+              <g fill="#F6D68C">
+                <path d="M307 64c2.7 14.5 7.7 19.7 22.2 22.5-14.5 2.8-19.5 8-22.2 22.5-2.8-14.5-7.8-19.7-22.3-22.5 14.5-2.8 19.5-8 22.3-22.5Z"/>
+                <circle cx="190" cy="122" r="2.2" opacity=".8"/><circle cx="336" cy="151" r="1.7" opacity=".65"/><circle cx="251" cy="92" r="1.2" opacity=".5"/>
+              </g>
+            </svg>
+            <div class="eyebrow">TU DÍA · 4 DE 6 HÁBITOS</div>
+            <h2>Un día<br><em>a la vez.</em></h2>
+            <p>Pequeños gestos, raíces profundas. Hoy ya has regado cuatro de tus seis hábitos.</p>
+            <div class="d-hero-bottom">
+              <div class="ring">
+                <svg viewBox="0 0 64 64"><circle class="r-bg" cx="32" cy="32" r="26"/><circle class="r-fg" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="54.45"/></svg>
+                <div class="ring-label"><strong>4</strong><span>/6</span></div>
+              </div>
+              <div class="copy"><strong>Muy buen ritmo</strong><span>Te quedan 2 hábitos por disfrutar.</span></div>
+            </div>
+          </section>
+
+          <section class="d-card">
+            <div class="d-card-head"><div><h3>Ritmo de la semana</h3><span>23: 30 de diciembre</span></div><button class="icon-btn" style="width:28px;height:28px"><svg class="icon sm" viewBox="0 0 24 24"><use href="#i-more"/></svg></button></div>
+            <div class="d-week-chart">
+              <svg viewBox="0 0 270 158" aria-hidden="true">
+                <g stroke="#DCE3D9" stroke-width="1" stroke-dasharray="2 5">
+                  <path d="M0 28h270"/><path d="M0 64h270"/><path d="M0 100h270"/><path d="M0 136h270"/>
+                </g>
+                <g fill="#D77450">
+                  <rect x="20" y="79" width="20" height="57" rx="10"/>
+                  <rect x="59" y="57" width="20" height="79" rx="10"/>
+                  <rect x="98" y="93" width="20" height="43" rx="10"/>
+                  <rect x="137" y="39" width="20" height="97" rx="10"/>
+                </g>
+                <g fill="#ABC7B6">
+                  <rect x="176" y="67" width="20" height="69" rx="10"/>
+                  <rect x="215" y="21" width="20" height="115" rx="10"/>
+                  <rect x="246" y="91" width="20" height="45" rx="10"/>
+                </g>
+                <g fill="#5B6F63" font-family="Manrope" font-size="8.5" font-weight="700" text-anchor="middle"><text x="30" y="153">J</text><text x="69" y="153">V</text><text x="108" y="153">S</text><text x="147" y="153">D</text><text x="186" y="153">L</text><text x="225" y="153">M</text><text x="256" y="153">X</text></g>
+                <path d="M12 75h250" fill="none" stroke="#9A7A36" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="d-chart-meta"><strong>82%</strong><span>de constancia esta semana</span></div>
+          </section>
+
+          <section class="d-card d-habits">
+            <div class="d-habits-head"><h3>Tus hábitos de hoy</h3><a class="d-add-link" href="#"><svg class="icon xs" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Añadir hábito</a></div>
+            <div class="habit-row">
+              <div class="habit-icon hi-peach"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Leer 20 minutos</div><div class="habit-sub"><svg class="icon xs star" viewBox="0 0 24 24"><use href="#i-star"/></svg>12 días de racha</div></div>
+              <div class="check done"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+            </div>
+            <div class="habit-row today">
+              <div class="habit-icon hi-sky"><svg class="icon" viewBox="0 0 24 24"><use href="#i-drop"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Beber agua</div><div class="habit-sub">6 de 8 vasos · hoy</div></div>
+              <button class="add"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="habit-row">
+              <div class="habit-icon hi-sage"><svg class="icon" viewBox="0 0 24 24"><use href="#i-walk"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Caminar al aire libre</div><div class="habit-sub">20 minutos · cualquier momento</div></div>
+              <div class="check"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+            </div>
+            <div class="habit-row">
+              <div class="habit-icon hi-lilac"><svg class="icon" viewBox="0 0 24 24"><use href="#i-moon"/></svg></div>
+              <div class="habit-copy"><div class="habit-name">Dormir a tiempo</div><div class="habit-sub">22:30 · esta noche</div></div>
+              <div class="check"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+            </div>
+          </section>
+
+          <section class="d-card d-diary">
+            <div class="d-card-head"><div><div class="eyebrow" style="color:#A84D30;font-size:12px">DIARIO · 2 MIN</div><h3 style="margin-top:5px;font-family:'Fraunces',serif;font-size:14px;font-weight:500">Una página para hoy</h3></div><svg class="icon" style="color:#A28A46" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+            <p>¿Qué quieres recordar de este día?</p>
+            <a class="write" href="#"><svg class="icon" viewBox="0 0 24 24"><use href="#i-pen"/></svg>Escribir en el diario</a>
+            <svg class="d-diary-art" viewBox="0 0 194 194" aria-hidden="true">
+              <defs><radialGradient id="dDiarySun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F2C57C"/><stop offset="1" stop-color="#F2C57C" stop-opacity="0"/></radialGradient></defs>
+              <circle cx="125" cy="106" r="84" fill="url(#dDiarySun)" opacity=".85"/>
+              <path d="M12 205C46 142 107 116 208 91" fill="none" stroke="#477462" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+              <path d="M109 151c-34-20-52-4-64 27 30 17 55 10 64-27Z" fill="#7DA58A" opacity=".72"/>
+              <path d="M141 133c19-38 44-49 73-42-2 30-24 47-73 42Z" fill="#A7C08E" opacity=".92"/>
+              <path d="M159 115c3-21 17-34 38-39 7 22-4 36-38 39Z" fill="#527D67" opacity=".85"/>
+            </svg>
+          </section>
+        </div>
+        <div class="d-footer-line">
+          <span>Pasos pequeños, raíces profundas.</span>
+          <span class="heart"><svg class="icon xs" viewBox="0 0 24 24"><use href="#i-leaf"/></svg>Hecho para durar</span>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

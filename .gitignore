@@ -1,0 +1,16 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.log
+android/app/*.log
+
+# Rust (cuando exista)
+desktop/target/
+desktop/crates/*/target/
+
+# Varios
+*.log
+.DS_Store
+Thumbs.db
