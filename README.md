@@ -124,5 +124,3 @@ El directorio [`docs/`](docs/) reúne 43 notas de trabajo: sincronización HTTPS
 ## Licencia y autoría
 
 Astronium es un proyecto de [eddydktslorp](https://github.com/eddydktslorp). Se distribuye bajo la **Licencia No Comercial de Astronium 1.0** (`LicenseRef-Astronium-NonCommercial-1.0`): se puede usar y compartir para fines personales, educativos, de investigación o benéficos sin ánimo de lucro, con atribución; no se permite la venta ni el uso comercial sin permiso. El texto completo está en [`LICENSE`](LICENSE).
-
-En Ajustes de ambos clientes aparece «Por eddydktslorp», enlazado a GitHub, y la etiqueta del sistema Studio. Los enlaces de apoyo están en Ajustes y en la sección Apoyo de este README.
