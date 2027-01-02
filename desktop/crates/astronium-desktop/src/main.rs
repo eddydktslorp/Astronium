@@ -27,33 +27,67 @@ mod photo_ops;
 mod native_notifications;
 mod settings_support;
 use sync_server::{pairing_payload, HostServer};
-use settings_support::{AUTHOR_LABEL, AUTHOR_PROFILE_URL, KO_FI_URL};
+use settings_support::{save_support_qr, AUTHOR_LABEL, AUTHOR_PROFILE_URL, KO_FI_URL};
 
 #[derive(Clone)]
 enum DesktopUpdateOutcome {
+    Available(String),
     UpToDate,
     Updated(String),
 }
 
 type DesktopUpdateSlot = Arc<Mutex<Option<Result<DesktopUpdateOutcome, String>>>>;
 
-fn start_desktop_update(ctx: egui::Context) -> DesktopUpdateSlot {
+fn desktop_updater(no_confirm: bool) -> Result<self_update::backends::github::Update, String> {
+    self_update::backends::github::Update::configure()
+        .repo_owner("eddydktslorp")
+        .repo_name("Astronium")
+        .current_version(env!("CARGO_PKG_VERSION"))
+        .target("windows-x64")
+        .asset_identifier("astronium-desktop")
+        .bin_name("astronium-desktop")
+        .show_download_progress(false)
+        .show_output(false)
+        .no_confirm(no_confirm)
+        .build()
+        .map_err(|error| error.to_string())
+}
+
+fn start_desktop_update_check(ctx: egui::Context) -> DesktopUpdateSlot {
     let slot: DesktopUpdateSlot = Arc::new(Mutex::new(None));
     let slot_for_thread = Arc::clone(&slot);
     std::thread::spawn(move || {
         let outcome = (|| -> Result<DesktopUpdateOutcome, String> {
-            let status = self_update::backends::github::Update::configure()
-                .repo_owner("eddydktslorp")
-                .repo_name("Astronium")
-                .current_version(env!("CARGO_PKG_VERSION"))
-                .target("windows-x64")
-                .asset_identifier("astronium-desktop")
-                .bin_name("astronium-desktop")
-                .show_download_progress(false)
-                .show_output(false)
-                .no_confirm(true)
-                .build()
+            let releases = desktop_updater(false)?
+                .get_latest_release()
+                .map_err(|error| error.to_string())?;
+            if releases
+                .is_update_available()
                 .map_err(|error| error.to_string())?
+            {
+                let version = releases
+                    .latest()
+                    .map(|release| release.version().to_owned())
+                    .unwrap_or_else(|| "nueva".to_owned());
+                Ok(DesktopUpdateOutcome::Available(version))
+            } else {
+                Ok(DesktopUpdateOutcome::UpToDate)
+            }
+        })();
+        if let Ok(mut guard) = slot_for_thread.lock() {
+            *guard = Some(outcome);
+        }
+        ctx.request_repaint();
+    });
+    slot
+}
+
+fn start_desktop_update_install(ctx: egui::Context) -> DesktopUpdateSlot {
+    let slot: DesktopUpdateSlot = Arc::new(Mutex::new(None));
+    let slot_for_thread = Arc::clone(&slot);
+    std::thread::spawn(move || {
+        let outcome = (|| -> Result<DesktopUpdateOutcome, String> {
+            let status = desktop_updater(true)?
                 .update()
                 .map_err(|error| error.to_string())?;
             Ok(match status {
@@ -69,6 +103,57 @@ fn start_desktop_update(ctx: egui::Context) -> DesktopUpdateSlot {
         ctx.request_repaint();
     });
     slot
+}
+
+const DESKTOP_RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+
+#[cfg(windows)]
+fn set_desktop_autostart(enabled: bool) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    fn run(args: &[&str]) -> std::io::Result<std::process::Output> {
+        std::process::Command::new("reg.exe")
+            .args(args)
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+    }
+
+    if enabled {
+        let executable = std::env::current_exe().map_err(|error| error.to_string())?;
+        let quoted = format!("\"{}\"", executable.display());
+        let output = run(&[
+            "add",
+            DESKTOP_RUN_KEY,
+            "/v",
+            "Astronium",
+            "/t",
+            "REG_SZ",
+            "/d",
+            &quoted,
+            "/f",
+        ])
+        .map_err(|error| error.to_string())?;
+        if !output.status.success() {
+            return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
+        }
+    } else {
+        let query = run(&["query", DESKTOP_RUN_KEY, "/v", "Astronium"])
+            .map_err(|error| error.to_string())?;
+        if query.status.success() {
+            let output = run(&["delete", DESKTOP_RUN_KEY, "/v", "Astronium", "/f"])
+                .map_err(|error| error.to_string())?;
+            if !output.status.success() {
+                return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn set_desktop_autostart(_enabled: bool) -> Result<(), String> {
+    Err("El autoarranque del escritorio solo está disponible en Windows.".to_owned())
 }
 
 #[derive(Clone, Copy)]
@@ -525,9 +610,12 @@ struct AstroniumApp {
     log_detail_error: Option<String>,
     storage_notice: Option<String>,
     update_running: bool,
+    update_available: Option<String>,
     update_message: Option<String>,
     update_error: Option<String>,
     update_slot: Option<DesktopUpdateSlot>,
+    autostart_enabled: bool,
+    autostart_feedback: Option<String>,
 }
 
 fn toggle_schedule_day(mask: u32, day: usize) -> u32 {
@@ -593,6 +681,12 @@ impl AstroniumApp {
             .flatten()
             .and_then(|raw| serde_json::from_str(&raw).ok())
             .unwrap_or_default();
+        let autostart_enabled = repo
+            .meta_get("autostart_windows")
+            .ok()
+            .flatten()
+            .as_deref()
+            == Some("1");
         let today = Local::now().date_naive();
         if std::env::var_os("ASTRONIUM_DEMO").is_some() {
             let _ = repo.ensure_demo_data(today);
@@ -677,9 +771,12 @@ impl AstroniumApp {
             log_detail_error: None,
             storage_notice,
             update_running: false,
+            update_available: None,
             update_message: None,
             update_error: None,
             update_slot: None,
+            autostart_enabled,
+            autostart_feedback: None,
         };
         let _ = app.repo.queue_baseline_operations();
         app.load_diary_fields(today);
@@ -5210,6 +5307,8 @@ impl AstroniumApp {
         ui.add_space(12.0);
         self.draw_update_section(ui);
         ui.add_space(12.0);
+        self.draw_autostart_section(ui);
+        ui.add_space(12.0);
         self.draw_backup_section(ui);
         if cfg!(debug_assertions) {
             ui.add_space(14.0);
@@ -5232,6 +5331,63 @@ impl AstroniumApp {
 }
 
 impl AstroniumApp {
+    fn draw_autostart_section(&mut self, ui: &mut Ui) {
+        let mut change = None;
+        card_frame().show(ui, |ui| {
+            ui.label(
+                RichText::new("INICIO AUTOMÁTICO")
+                    .font(manrope_extra(8.8))
+                    .color(ink_muted()),
+            );
+            ui.label(
+                RichText::new("Iniciar Astronium con Windows")
+                    .font(manrope_semibold(12.4))
+                    .color(ink()),
+            );
+            ui.label(
+                RichText::new("Desactivado por defecto. Si lo activas, Astronium se abrirá al iniciar sesión mediante el registro de Windows; no se ejecuta en segundo plano oculto. Si lo actualizas, se usará la ruta nueva.")
+                    .font(manrope_semibold(11.0))
+                    .color(ink_soft()),
+            );
+            ui.add_space(4.0);
+            let label = if self.autostart_enabled {
+                "Desactivar autoarranque"
+            } else {
+                "Activar autoarranque"
+            };
+            if soft_button(ui, label, 230.0) {
+                change = Some(!self.autostart_enabled);
+            }
+            if let Some(feedback) = &self.autostart_feedback {
+                ui.label(
+                    RichText::new(feedback)
+                        .font(manrope_semibold(10.6))
+                        .color(ink_muted()),
+                );
+            }
+        });
+        if let Some(enabled) = change {
+            match set_desktop_autostart(enabled) {
+                Ok(()) => {
+                    self.autostart_enabled = enabled;
+                    let _ = self.repo.meta_set(
+                        "autostart_windows",
+                        if enabled { "1" } else { "0" },
+                    );
+                    self.autostart_feedback = Some(if enabled {
+                        "Autoarranque activado para este usuario.".to_owned()
+                    } else {
+                        "Autoarranque desactivado.".to_owned()
+                    });
+                }
+                Err(error) => {
+                    self.autostart_feedback =
+                        Some(format!("No se pudo cambiar el autoarranque: {error}"));
+                }
+            }
+        }
+    }
+
     fn draw_update_section(&mut self, ui: &mut Ui) {
         if self.yape_qr_texture.is_none() {
             let rgba = image::load_from_memory(include_bytes!("../assets/yape-qr.png"))
@@ -5256,12 +5412,20 @@ impl AstroniumApp {
             self.update_slot = None;
             self.update_running = false;
             match result {
+                Ok(DesktopUpdateOutcome::Available(version)) => {
+                    self.update_available = Some(version.clone());
+                    self.update_message = Some(format!(
+                        "Hay una versión nueva disponible ({version}). Todavía no se ha descargado."
+                    ));
+                }
                 Ok(DesktopUpdateOutcome::Updated(version)) => {
+                    self.update_available = None;
                     self.update_message = Some(format!(
                         "Astronium {version} está instalado. Cierra y vuelve a abrir la app para usar la nueva versión."
                     ));
                 }
                 Ok(DesktopUpdateOutcome::UpToDate) => {
+                    self.update_available = None;
                     self.update_message = Some(format!(
                         "Ya tienes la última versión ({}).",
                         env!("CARGO_PKG_VERSION")
@@ -5275,7 +5439,8 @@ impl AstroniumApp {
             }
         }
 
-        let mut start = false;
+        let mut start_check = false;
+        let mut start_install = false;
         card_frame().show(ui, |ui| {
             ui.label(
                 RichText::new("ACTUALIZACIONES")
@@ -5283,7 +5448,7 @@ impl AstroniumApp {
                     .color(ink_muted()),
             );
             ui.label(
-                RichText::new("Astronium consulta GitHub Releases y, si hay una versión nueva, descarga el ejecutable oficial, comprueba su integridad y reemplaza este binario. Reinicia la app al terminar.")
+                RichText::new("Astronium consulta GitHub Releases sin descargar nada. Si hay una versión nueva, puedes pedir la descarga; solo entonces comprueba y reemplaza este binario. Reinicia la app al terminar.")
                     .font(manrope_semibold(11.4))
                     .color(ink_soft()),
             );
@@ -5305,13 +5470,22 @@ impl AstroniumApp {
             ui.horizontal(|ui| {
                 if self.update_running {
                     ui.spinner();
+                    let message = if self.update_available.is_some() {
+                        "Descargando e instalando la actualización…"
+                    } else {
+                        "Buscando la última versión…"
+                    };
                     ui.label(
-                        RichText::new("Buscando y descargando la actualización…")
+                        RichText::new(message)
                             .font(manrope_semibold(11.2))
                             .color(ink_soft()),
                     );
                 } else if soft_button(ui, "Buscar actualizaciones", 210.0) {
-                    start = true;
+                    start_check = true;
+                } else if self.update_available.is_some()
+                    && soft_button(ui, "Descargar e instalar actualización", 300.0)
+                {
+                    start_install = true;
                 }
             });
             ui.add_space(8.0);
@@ -5335,6 +5509,7 @@ impl AstroniumApp {
                 }
             });
             ui.add_space(3.0);
+            let mut qr_save_message: Option<String> = None;
             ui.horizontal(|ui| {
                 if let Some(texture) = yape_qr_texture {
                     ui.add(
@@ -5355,8 +5530,21 @@ impl AstroniumApp {
                             .font(manrope_semibold(10.4))
                             .color(ink_soft()),
                     );
+                    if soft_button(ui, "Descargar QR", 132.0) {
+                        qr_save_message = Some(match save_support_qr() {
+                            Ok(path) => format!("QR guardado en {}", path.display()),
+                            Err(error) => error,
+                        });
+                    }
                 });
             });
+            if let Some(message) = qr_save_message {
+                ui.label(
+                    RichText::new(message)
+                        .font(manrope_semibold(10.4))
+                        .color(ink_muted()),
+                );
+            }
             ui.add_space(4.0);
             if ui
                 .link(
@@ -5376,11 +5564,18 @@ impl AstroniumApp {
                     .color(ink_muted()),
             );
         });
-        if start {
+        if start_check {
+            self.update_running = true;
+            self.update_available = None;
+            self.update_message = None;
+            self.update_error = None;
+            self.update_slot = Some(start_desktop_update_check(ui.ctx().clone()));
+        }
+        if start_install {
             self.update_running = true;
             self.update_message = None;
             self.update_error = None;
-            self.update_slot = Some(start_desktop_update(ui.ctx().clone()));
+            self.update_slot = Some(start_desktop_update_install(ui.ctx().clone()));
         }
         if self.update_running {
             ui.ctx().request_repaint_after(Duration::from_millis(200));

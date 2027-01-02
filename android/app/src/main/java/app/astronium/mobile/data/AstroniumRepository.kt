@@ -117,6 +117,7 @@ class AstroniumRepository(context: Context) {
             db.delete("outbox", null, null)
             db.delete("sync_ops", null, null)
             db.delete("applied_ops", null, null)
+            db.delete("entity_versions", null, null)
             DemoSeeder.seed(db, today)
             db.setTransactionSuccessful()
         } finally {
@@ -630,6 +631,7 @@ class AstroniumRepository(context: Context) {
             db.delete("applied_ops", null, null)
             db.delete("outbox", null, null)
             db.delete("sync_ops", null, null)
+            db.delete("entity_versions", null, null)
             val now = Instant.now().toString()
             val idByUuid = mutableMapOf<String, Long>()
             bundle.habits.forEach { habit ->

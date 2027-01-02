@@ -22,8 +22,8 @@ Los últimos ajustes de calendario, arranque vacío y capturas están en [`46-aj
 
 ## Comprobaciones ejecutadas
 
-- `cargo test --workspace` → 43 pruebas, 0 fallos.
-- `.\gradlew.bat assembleDebug testDebugUnitTest` con JDK 21 y SDK Android → 47 pruebas, 0 fallos y 1 omitida; APK y escritorio compilados.
+- `cargo test --workspace` → 45 pruebas, 0 fallos (actualizado el 1 de enero de 2027).
+- `.\gradlew.bat assembleDebug testDebugUnitTest` con JDK 21 y SDK Android → 48 pruebas, 0 fallos y 1 omitida; APK y escritorio compilados.
 - El release de escritorio se abrió con `APPDATA` normal y una captura automática: código de salida 0, stdout y stderr vacíos.
 - `git ls-files` no incluye archivos `.log`, carpetas `.gradle`, `.kotlin`, `target` ni capturas temporales. Las capturas de uso están en `screenshots/` y las de revisión en `design/review/`.
 - Después de publicar, `https://api.github.com/repos/eddydktslorp/Astronium/releases/latest` devuelve `tag_name: v1.0.0` y los dos binarios y el archivo de hashes con tamaño coincidente con los locales.

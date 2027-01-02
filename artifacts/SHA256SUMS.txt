@@ -1,2 +1,2 @@
-dab06fd664634c72352674152059a304c0f266e517e499ba7f1a1ba067c8e5fe  astronium-desktop-1.0.0-windows-x64.exe
-3a11df7794af00f8b5e663466af9eab521ef4e860d6393eeaf0754943d2f6978  astronium-1.0.0-android-debug.apk
+66294370f7de5ff0e443051463ce37dcbb4e9c4a340970f27e45c2bd87ddebbf  astronium-desktop-1.0.0-windows-x64.exe
+032413b99f79a21923af6c0775a5de7cce4eb9e925326cf188bf65f553079aa1  astronium-1.0.0-android-debug.apk

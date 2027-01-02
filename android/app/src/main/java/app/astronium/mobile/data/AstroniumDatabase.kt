@@ -138,9 +138,20 @@ class AstroniumDatabase(context: Context) : SQLiteOpenHelper(
             """.trimIndent()
         )
         db.execSQL("CREATE TABLE IF NOT EXISTS applied_ops(op_id TEXT PRIMARY KEY)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS entity_versions(
+                entity_key TEXT PRIMARY KEY,
+                wall_ms INTEGER NOT NULL,
+                counter INTEGER NOT NULL,
+                device_id TEXT NOT NULL,
+                op_id TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     companion object {
-        const val DATABASE_VERSION = 9
+        const val DATABASE_VERSION = 10
     }
 }

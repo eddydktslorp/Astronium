@@ -17,6 +17,17 @@ pub const MAX_LOG_NOTE_CHARS: usize = 280;
 pub const MAX_LOG_TAGS: usize = 5;
 pub const MAX_LOG_TAG_CHARS: usize = 24;
 
+/// The entity whose last-write-wins clock is affected by an operation.
+fn operation_entity_key(kind: &str, payload: &Value) -> Option<String> {
+    let field = |name: &str| payload.get(name).and_then(Value::as_str);
+    match kind {
+        "habit.upsert" | "habit.delete" => field("id").map(|id| format!("habit:{id}")),
+        "log.set" | "log.add" => Some(format!("log:{}:{}", field("habit_id")?, field("date")?)),
+        "diary.set" | "diary.delete" => field("date").map(|date| format!("diary:{date}")),
+        _ => None,
+    }
+}
+
 fn clean_log_note(note: Option<&str>) -> Option<String> {
     note.map(str::trim)
         .filter(|note| !note.is_empty())
@@ -112,6 +123,14 @@ CREATE TABLE IF NOT EXISTS outbox(
     created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS applied_ops(op_id TEXT PRIMARY KEY);
+-- Last-write-wins clock per entity. A delete leaves its row here as a tombstone.
+CREATE TABLE IF NOT EXISTS entity_versions(
+    entity_key TEXT PRIMARY KEY,
+    wall_ms INTEGER NOT NULL,
+    counter INTEGER NOT NULL,
+    device_id TEXT NOT NULL,
+    op_id TEXT NOT NULL
+);
 "#;
 
 pub struct Repository {
@@ -229,6 +248,57 @@ impl Repository {
         Ok(Stamp { wall_ms, counter })
     }
 
+    fn observe_stamp(&mut self, stamp: &Stamp) -> rusqlite::Result<()> {
+        let last_wall = self
+            .meta_get("hlc_wall_ms")?
+            .and_then(|v| v.parse::<i64>().ok())
+            .unwrap_or(0);
+        let last_counter = self
+            .meta_get("hlc_counter")?
+            .and_then(|v| v.parse::<i64>().ok())
+            .unwrap_or(0);
+        if stamp.wall_ms > last_wall
+            || (stamp.wall_ms == last_wall && stamp.counter > last_counter)
+        {
+            self.meta_set("hlc_wall_ms", &stamp.wall_ms.to_string())?;
+            self.meta_set("hlc_counter", &stamp.counter.to_string())?;
+        }
+        Ok(())
+    }
+
+    fn should_apply_remote(&self, op: &Operation) -> rusqlite::Result<bool> {
+        let Some(key) = operation_entity_key(&op.kind, &op.payload) else {
+            return Ok(true);
+        };
+        let existing: Option<(i64, i64, String, String)> = self
+            .conn
+            .query_row(
+                "SELECT wall_ms, counter, device_id, op_id FROM entity_versions WHERE entity_key = ?1",
+                params![key],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?;
+        Ok(match existing {
+            None => true,
+            Some((wall, counter, device, op_id)) => {
+                (op.stamp.wall_ms, op.stamp.counter, op.device_id.as_str(), op.op_id.as_str())
+                    > (wall, counter, device.as_str(), op_id.as_str())
+            }
+        })
+    }
+
+    fn remember_entity_version(&mut self, key: &str, op: &Operation) -> rusqlite::Result<()> {
+        self.conn.execute(
+            "INSERT INTO entity_versions(entity_key, wall_ms, counter, device_id, op_id)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(entity_key) DO UPDATE SET wall_ms = excluded.wall_ms,
+                 counter = excluded.counter, device_id = excluded.device_id,
+                 op_id = excluded.op_id",
+            params![key, op.stamp.wall_ms, op.stamp.counter, op.device_id, op.op_id],
+        )?;
+        Ok(())
+    }
+
     fn record_local_operation(
         &mut self,
         kind: &str,
@@ -261,6 +331,9 @@ impl Repository {
             "INSERT OR IGNORE INTO applied_ops(op_id) VALUES (?1)",
             params![op.op_id],
         )?;
+        if let Some(key) = operation_entity_key(&op.kind, &op.payload) {
+            self.remember_entity_version(&key, &op)?;
+        }
         Ok(op)
     }
 
@@ -340,7 +413,13 @@ impl Repository {
         if exists {
             return Ok(false);
         }
-        self.apply_operation(op)?;
+        self.observe_stamp(&op.stamp)?;
+        if self.should_apply_remote(op)? {
+            self.apply_operation(op)?;
+            if let Some(key) = operation_entity_key(&op.kind, &op.payload) {
+                self.remember_entity_version(&key, op)?;
+            }
+        }
         self.conn.execute(
             "INSERT INTO sync_ops(op_id, device_id, wall_ms, counter, kind, payload)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -366,7 +445,13 @@ impl Repository {
         if exists {
             return Ok(false);
         }
-        self.apply_operation(op)?;
+        self.observe_stamp(&op.stamp)?;
+        if self.should_apply_remote(op)? {
+            self.apply_operation(op)?;
+            if let Some(key) = operation_entity_key(&op.kind, &op.payload) {
+                self.remember_entity_version(&key, op)?;
+            }
+        }
         self.conn.execute(
             "INSERT INTO applied_ops(op_id) VALUES (?1)",
             params![op.op_id],
@@ -810,6 +895,7 @@ impl Repository {
             "DELETE FROM applied_ops",
             "DELETE FROM outbox",
             "DELETE FROM sync_ops",
+            "DELETE FROM entity_versions",
         ] {
             tx.execute(statement, [])
                 .map_err(|e| format!("No se pudo limpiar la tabla anterior: {e}"))?;
@@ -1064,6 +1150,7 @@ impl Repository {
         tx.execute("DELETE FROM outbox", [])?;
         tx.execute("DELETE FROM sync_ops", [])?;
         tx.execute("DELETE FROM applied_ops", [])?;
+        tx.execute("DELETE FROM entity_versions", [])?;
         tx.commit()?;
         self.seed_demo(today)?;
         self.queue_baseline_operations()?;
@@ -2359,6 +2446,44 @@ mod tests {
     }
 
     #[test]
+    fn lww_rejects_stale_remote_and_delete_leaves_tombstone() {
+        let mut repo = Repository::open_in_memory().unwrap();
+        let id = repo
+            .add_habit("Reciente", EntryMode::Check, "", None, 1.0, "leaf", "gold")
+            .unwrap();
+        let created = repo.outbox_operations().unwrap().last().unwrap().clone();
+        repo.ack_outbox(&[created.op_id.clone()]).unwrap();
+
+        let mut older = created.clone();
+        older.op_id = "remote-old".to_string();
+        older.device_id = "otro".to_string();
+        older.stamp.wall_ms -= 50;
+        older.payload["name"] = json!("Antiguo");
+        assert!(repo.apply_remote_operation(&older).unwrap());
+        assert_eq!(repo.load_state(today()).unwrap().habits[0].name, "Reciente");
+
+        let mut newer = created.clone();
+        newer.op_id = "remote-new".to_string();
+        newer.device_id = "otro".to_string();
+        newer.stamp.wall_ms += 100;
+        newer.payload["name"] = json!("Remoto");
+        assert!(repo.apply_remote_operation(&newer).unwrap());
+        assert_eq!(repo.load_state(today()).unwrap().habits[0].name, "Remoto");
+
+        repo.delete_habit(id).unwrap();
+        assert_eq!(repo.outbox_operations().unwrap().last().unwrap().kind, "habit.delete");
+
+        let mut resurrect = created.clone();
+        resurrect.op_id = "remote-resurrect".to_string();
+        resurrect.device_id = "otro".to_string();
+        resurrect.stamp.wall_ms -= 10;
+        resurrect.payload["name"] = json!("Resucitado");
+        repo.apply_remote_operation(&resurrect).unwrap();
+        let state = repo.load_state(today()).unwrap();
+        assert!(state.habits.iter().all(|habit| habit.name != "Resucitado"));
+    }
+
+    #[test]
     fn numeric_add_operations_accumulate_once_each() {
         let mut repo = Repository::open_in_memory().unwrap();
         let id = repo
@@ -2443,7 +2568,8 @@ mod tests {
         assert_eq!(state.habits[0].target, Some(30.0));
         assert_eq!(state.habits[0].step, 5.0);
         assert_eq!(state.habits[0].history.len(), 1);
-        assert_eq!(state.habits[0].history[0].changed_on, today());
+        // update_habit registra el cambio con la fecha real (Utc::now), no la fecha fija del fixture.
+        assert_eq!(state.habits[0].history[0].changed_on, Utc::now().date_naive());
         assert_eq!(state.habits[0].history[0].target, Some(30.0));
         assert_eq!(state.habits[0].history[0].goal_direction, GoalDirection::AtLeast);
 

@@ -3,6 +3,7 @@ package app.astronium.mobile.data
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URL
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.CertificateException
@@ -20,6 +21,9 @@ data class PairingQr(
     val code: String,
     val securityCode: String
 )
+
+data class SyncReply(val body: JSONObject, val etag: String?)
+data class SyncPollResult(val notModified: Boolean, val body: JSONObject?, val etag: String?)
 
 /**
  * HTTPS client for the desktop LAN host. The host uses a self-signed certificate; the
@@ -123,8 +127,42 @@ object SyncApi {
         return post("$baseUrl/api/pair", body, token = null, pin = pin)
     }
 
-    fun sync(baseUrl: String, token: String, request: JSONObject, pin: String): JSONObject {
-        return post("$baseUrl/api/sync", request, token, pin)
+    fun sync(baseUrl: String, token: String, request: JSONObject, pin: String): SyncReply {
+        return postReply("$baseUrl/api/sync", request, token, pin)
+    }
+
+    /** Conditional poll: the host answers 304 when its ordered log has not changed. */
+    fun syncPoll(
+        baseUrl: String,
+        token: String,
+        cursor: String?,
+        etag: String?,
+        pin: String
+    ): SyncPollResult {
+        val query = cursor?.let { "?cursor=${URLEncoder.encode(it, "UTF-8")}" }.orEmpty()
+        val connection = open("$baseUrl/api/sync$query", pin).apply {
+            requestMethod = "GET"
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("X-Astronium-Token", token)
+            if (!etag.isNullOrBlank()) setRequestProperty("If-None-Match", etag)
+        }
+        return try {
+            val status = connection.responseCode
+            val nextEtag = connection.getHeaderField("ETag")
+            if (status == 304) return SyncPollResult(true, null, nextEtag ?: etag)
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                val message = runCatching { JSONObject(text).optString("error") }
+                    .getOrNull()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "El anfitrión respondió con HTTP $status."
+                throw IOException(message)
+            }
+            SyncPollResult(false, JSONObject(text), nextEtag)
+        } finally {
+            connection.disconnect()
+        }
     }
 
     fun uploadPhoto(baseUrl: String, token: String, hash: String, bytes: ByteArray, pin: String) {
@@ -235,7 +273,10 @@ object SyncApi {
             ?: "El anfitrión respondió con HTTP $status."
     }
 
-    private fun post(url: String, body: JSONObject, token: String?, pin: String): JSONObject {
+    private fun post(url: String, body: JSONObject, token: String?, pin: String): JSONObject =
+        postReply(url, body, token, pin).body
+
+    private fun postReply(url: String, body: JSONObject, token: String?, pin: String): SyncReply {
         val connection = open(url, pin).apply {
             requestMethod = "POST"
             doOutput = true
@@ -255,7 +296,7 @@ object SyncApi {
                     ?: "El anfitrión respondió con HTTP $status."
                 throw IOException(message)
             }
-            JSONObject(text)
+            SyncReply(JSONObject(text), connection.getHeaderField("ETag"))
         } finally {
             connection.disconnect()
         }

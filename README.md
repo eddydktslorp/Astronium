@@ -58,7 +58,7 @@ No hay CI configurado en el repositorio; estas comprobaciones se ejecutan a mano
 - **Progreso:** rachas, porcentaje de cumplimiento, mapa de constancia, patrón semanal, distribución por nivel, dispersión de valores, patrones por hora y hasta tres lecturas calculadas con reglas locales.
 - **Recordatorios:** diarios por hábito, con notificación del sistema, acción para marcar o sumar y opción de posponer diez minutos. Si un cupo semanal ya está cumplido, no se avisa.
 - **Copias:** exportación e importación JSON con vista previa, CSV, copias automáticas con retención y exportación manual cifrada con contraseña (AES-256-GCM en el sobre).
-- **Sincronización:** altas, cambios, archivos y fotos viajan como operaciones con `UUID`; el cliente puede trabajar sin conexión y reconstruir el estado desde el registro. El certificado del anfitrión es propio y Android fija su huella.
+- **Sincronización:** altas, cambios, archivos y fotos viajan como operaciones con `UUID`; el cliente puede trabajar sin conexión y reconstruir el estado desde el registro. El certificado del anfitrión es propio y Android fija su huella. Si dos equipos cambian la misma entidad, se aplica la operación más reciente; una marca por entidad impide que una copia vieja recree algo borrado. Android reutiliza un `ETag` para no descargar ni reconstruir cuando no hay cambios.
 
 ## Cuándo no usarlo
 
@@ -69,7 +69,7 @@ No hay CI configurado en el repositorio; estas comprobaciones se ejecutan a mano
 - No incluye widgets ni importación de Loop. La base SQLite local no está cifrada; las copias JSON sí se pueden cifrar al exportarlas.
 - El APK es un build de prueba: no está en Play Store y las versiones futuras deben firmarse con la misma clave de depuración para que Android las acepte encima.
 - El actualizador no es silencioso: en Windows pide reiniciar y en Android abre el instalador del sistema.
-- No hay gestión de dinero dentro de la app. Ko-fi es un enlace externo y Yape un código QR; solo aparecen en Ajustes.
+- No hay gestión de dinero dentro de la app. Ko-fi es un enlace externo y Yape un código QR; solo aparecen en Ajustes. El QR se puede guardar con **Descargar QR**.
 
 ## Dónde se guardan los datos
 
@@ -100,24 +100,27 @@ Si quieres apoyar el proyecto, puedes hacerlo por una de estas dos vías. Es opc
 
 ## Verificación
 
-- **Rust:** `cargo test --workspace` → 43 pruebas, 0 fallos.
-- **Android:** `.\gradlew.bat testDebugUnitTest` → 47 pruebas, 0 fallos y 1 omitida (`LiveSyncTest`, que necesita el anfitrión encendido).
+- **Rust:** `cargo test --workspace` → 44 pruebas, 0 fallos.
+- **Android:** `.\gradlew.bat testDebugUnitTest` → 48 pruebas, 0 fallos y 1 omitida (`LiveSyncTest`, que necesita el anfitrión encendido).
 - **Builds:** `cargo build --release -p astronium-desktop` y `assembleDebug` terminaron correctamente. El ejecutable sale con código 0 y sin texto en stdout ni stderr.
-- **Revisión de calidad:** el cotejo de los 13 puntos actuales está en [`docs/44-revision-calidad-13-puntos.md`](docs/44-revision-calidad-13-puntos.md). El de la entrega 1.0.0 está en [`docs/43-calidad-dakota-helper-1.0.0.md`](docs/43-calidad-dakota-helper-1.0.0.md). El segundo incluye límites que siguen vigentes, como la firma de depuración del APK.
+- **Revisión de calidad:** el cotejo de los 22 puntos vigentes está en [`docs/48-revision-22-criterios.md`](docs/48-revision-22-criterios.md). Las revisiones anteriores están en [`docs/44-revision-calidad-13-puntos.md`](docs/44-revision-calidad-13-puntos.md) y [`docs/43-calidad-dakota-helper-1.0.0.md`](docs/43-calidad-dakota-helper-1.0.0.md). Siguen vigentes límites como la firma de depuración del APK.
 - **Historial:** los commits recientes se describen en [`docs/45-convenciones-de-commits.md`](docs/45-convenciones-de-commits.md).
 - **Ajustes de la entrega 1.0.0:** semana de lunes a domingo, letras de día en español y arranque sin datos de ejemplo en [`docs/46-ajustes-de-arranque-y-calendario.md`](docs/46-ajustes-de-arranque-y-calendario.md).
+- **Sincronización y QR descargable:** conflictos de último cambio, marcas de borrado, `ETag` y **Descargar QR** en [`docs/47-sincronizacion-lww-y-etag.md`](docs/47-sincronizacion-lww-y-etag.md).
+- **Criterios ampliados:** revisión de los 22 puntos vigentes en [`docs/48-revision-22-criterios.md`](docs/48-revision-22-criterios.md).
 
 ## Documentación
 
 - [`docs/04-arquitectura-y-flujos.md`](docs/04-arquitectura-y-flujos.md): alcance, pantallas, modelo de datos y sincronización.
 - [`docs/41-emparejamiento-qr.md`](docs/41-emparejamiento-qr.md): QR local, escaneo, validación y TLS.
+- [`docs/47-sincronizacion-lww-y-etag.md`](docs/47-sincronizacion-lww-y-etag.md): conflictos entre clientes y comprobaciones condicionales.
 - [`android/README.md`](android/README.md) y [`desktop/README.md`](desktop/README.md): compilación, variables de entorno y pruebas de cada cliente.
 - [`design/studio/studio.css`](design/studio/studio.css): tokens del sistema visual Studio usados por la interfaz.
 
 <details>
 <summary>Notas de las versiones anteriores y detalles por función</summary>
 
-El directorio [`docs/`](docs/) reúne 43 notas de trabajo: sincronización HTTPS y QR, copias y cifrado, recordatorios, hábitos, horas y etiquetas, accesibilidad de las gráficas, temas, ajustes de movimiento reducido, importación CSV y decisiones de la entrega. No hace falta leerlas para usar la app; están para quien tenga que cambiar algo después.
+El directorio [`docs/`](docs/) reúne 45 notas de trabajo: sincronización HTTPS y QR, copias y cifrado, recordatorios, hábitos, horas y etiquetas, accesibilidad de las gráficas, temas, ajustes de movimiento reducido, importación CSV y decisiones de la entrega. No hace falta leerlas para usar la app; están para quien tenga que cambiar algo después.
 
 </details>
 

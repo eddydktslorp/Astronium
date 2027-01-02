@@ -14,6 +14,12 @@ use std::thread;
 use std::time::Duration;
 use tiny_http::{Header, Method, Request, Response, Server, SslConfig};
 
+// Resolución de conflictos entre clientes: last-write-wins (LWW) por
+// (wall_ms, counter, device_id, op_id). Los borrados dejan una tombstone en
+// `entity_versions`; no se elimina la versión, así una copia antigua no puede
+// revivir una entidad borrada. El GET admite ETag / If-None-Match para no
+// reenviar el historial cuando el cursor no cambió.
+
 pub const HOST_PORT: u16 = 39731;
 
 pub struct HostServer {
@@ -264,11 +270,42 @@ fn respond_json(request: Request, status: u16, value: &Value) {
     let _ = request.respond(response);
 }
 
+fn respond_json_with_etag(request: Request, status: u16, value: &Value, etag: &str) {
+    let content = Header::from_bytes(
+        &b"Content-Type"[..],
+        &b"application/json; charset=utf-8"[..],
+    )
+    .expect("cabecera ASCII válida");
+    let tag = Header::from_bytes(&b"ETag"[..], etag.as_bytes()).expect("ETag ASCII válido");
+    let response = Response::from_string(value.to_string())
+        .with_status_code(status)
+        .with_header(content)
+        .with_header(tag);
+    let _ = request.respond(response);
+}
+
+fn respond_not_modified(request: Request, etag: &str) {
+    let tag = Header::from_bytes(&b"ETag"[..], etag.as_bytes()).expect("ETag ASCII válido");
+    let _ = request.respond(Response::from_string(String::new()).with_status_code(304).with_header(tag));
+}
+
+fn sync_etag(server_id: &str, cursor: &str) -> String {
+    format!("\"astronium-{server_id}-{cursor}\"")
+}
+
 fn header_token(request: &Request) -> Option<String> {
     request
         .headers()
         .iter()
         .find(|h| h.field.equiv("X-Astronium-Token"))
+        .map(|h| h.value.as_str().to_string())
+}
+
+fn header_value(request: &Request, name: &'static str) -> Option<String> {
+    request
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv(name))
         .map(|h| h.value.as_str().to_string())
 }
 
@@ -372,6 +409,32 @@ fn handle_request(
                 &json!(PairResponse { token, server_id }),
             );
         }
+        (Method::Get, "/api/sync") => {
+            let mut repo = Repository::open(db_path).map_err(|e| e.to_string())?;
+            let expected = repo.get_or_create_host_token().map_err(|e| e.to_string())?;
+            if header_token(&request).as_deref() != Some(expected.as_str()) {
+                respond_json(request, 401, &json!({"error": "Token de sincronización inválido"}));
+                return Ok(());
+            }
+            let cursor = request
+                .url()
+                .split_once('?')
+                .and_then(|(_, query)| query.split('&').find_map(|part| part.strip_prefix("cursor=")))
+                .map(str::to_string);
+            let poll = SyncRequest::new("android", cursor, Vec::new());
+            match process_sync(&mut repo, &poll) {
+                Ok(response) => {
+                    let etag = sync_etag(&response.device_id, &response.cursor);
+                    if header_value(&request, "If-None-Match").as_deref() == Some(etag.as_str()) {
+                        respond_not_modified(request, &etag);
+                    } else {
+                        let value = serde_json::to_value(response).map_err(|e| e.to_string())?;
+                        respond_json_with_etag(request, 200, &value, &etag);
+                    }
+                }
+                Err(error) => respond_json(request, 400, &json!({"error": error})),
+            }
+        }
         (Method::Post, "/api/sync") => {
             let mut repo = Repository::open(db_path).map_err(|e| e.to_string())?;
             let expected = repo.get_or_create_host_token().map_err(|e| e.to_string())?;
@@ -404,8 +467,9 @@ fn handle_request(
                             wake();
                         }
                     }
+                    let etag = sync_etag(&response.device_id, &response.cursor);
                     let value = serde_json::to_value(response).map_err(|e| e.to_string())?;
-                    respond_json(request, 200, &value);
+                    respond_json_with_etag(request, 200, &value, &etag);
                 }
                 Err(error) => {
                     respond_json(request, 400, &json!({"error": error}));

@@ -75,7 +75,11 @@ La prueba con Robolectric y el anfitrión real sigue existiendo como `LiveSyncTe
 ## Límites conocidos
 
 - HTTPS con certificado autofirmado: Android fija el SHA-256 al vincular y compara el código de seguridad TLS. El código de 64 bits se introduce a mano; si el certificado cambia hay que volver a emparejar.
-- El cliente todavía envía `cursor = null` y recibe el registro completo.
+- El registro se puede pedir con `cursor`; desde la actualización del 1 de enero de 2027 el `GET` admite `If-None-Match` y responde `304` si no hay cambios. El `POST` también devuelve `ETag`.
+
+## Conflicto entre ediciones
+
+Desde el 1 de enero de 2027, una versión por entidad decide qué operación se aplica: gana la tupla `(wall_ms, counter, device_id, op_id)` mayor. La marca sobrevive al borrado para que una operación vieja no recree la entidad. Android guarda un cursor y un `ETag` para no reconstruir la base en cada comprobación sin cambios. El detalle y las pruebas están en [`47-sincronizacion-lww-y-etag.md`](47-sincronizacion-lww-y-etag.md).
 - El código de emparejamiento se rota manualmente; no hay lista de dispositivos ni revocación por dispositivo.
 - El puerto es fijo (`39731`).
 - Android sólo acepta el certificado hoja fijado; no verifica la cadena de una CA. La primera lectura del certificado en `/api/ping` usa TLS permisivo para poder comparar el código antes de enviar token o datos.

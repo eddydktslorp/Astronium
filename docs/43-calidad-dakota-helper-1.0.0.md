@@ -45,16 +45,16 @@ La revisión final de la 1.0.0 corrige las ausencias señaladas por los doce pun
 
 ## Verificación
 
-- **Rust:** `cargo test --workspace` → `43 pruebas, 0 fallos`. Incluye la regresión del aviso de ubicación de datos y las pruebas de sincronización, copias y recordatorios.
-- **Android:** `./gradlew.bat testDebugUnitTest` → `47 pruebas, 0 fallos, 1 omitida`; el omitido es `LiveSyncTest`, que exige el anfitrión LAN encendido. `AppUpdaterTest` pasa con Robolectric.
+- **Rust:** `cargo test --workspace` → `45 pruebas, 0 fallos`. Incluye las regresiones de sincronización LWW, copias y recordatorios.
+- **Android:** `./gradlew.bat testDebugUnitTest` → `48 pruebas, 0 fallos, 1 omitida`; el omitido es `LiveSyncTest`, que exige el anfitrión LAN encendido. `AppUpdaterTest` pasa con Robolectric.
 - **Compilación:** `cargo build --release -p astronium-desktop` y `./gradlew.bat assembleDebug` terminan correctamente.
 - **Versiones:** el APK compilado declara `versionCode=2`, `versionName=1.0.0` (verificado con `aapt2 dump badging`); las propiedades del `.exe` declaran 1.0.0.0. El APK contiene `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml` y `drawable/ic_launcher_foreground.xml`; el `.exe` conserva el icono incrustado y el subsistema GUI.
 - **Arranque release:** en Windows, lanzado con un `ASTRONIUM_DATA_DIR` nuevo y aislando la pantalla con `EFRAME_SCREENSHOT_TO`, sale con código 0, stdout y stderr vacíos y muestra la portada vacía, sin hábitos de ejemplo. Con el `APPDATA` normal, crea/reutiliza la base y muestra el banner de ubicación si la carpeta habitual no es escribible. La consola negra no aparece; el arranque de la app es GUI.
 - **Artefactos v1.0.0:**
-  - `astronium-desktop-1.0.0-windows-x64.exe`: 18 632 704 bytes, SHA-256 `dab06fd664634c72352674152059a304c0f266e517e499ba7f1a1ba067c8e5fe`.
-  - `astronium-1.0.0-android-debug.apk`: 19 142 251 bytes, SHA-256 `3a11df7794af00f8b5e663466af9eab521ef4e860d6393eeaf0754943d2f6978`.
+  - `astronium-desktop-1.0.0-windows-x64.exe`: 18 692 608 bytes, SHA-256 `66294370f7de5ff0e443051463ce37dcbb4e9c4a340970f27e45c2bd87ddebbf`.
+  - `astronium-1.0.0-android-debug.apk`: 19 142 251 bytes, SHA-256 `032413b99f79a21923af6c0775a5de7cce4eb9e925326cf188bf65f553079aa1`.
   - `artifacts/SHA256SUMS.txt` regenerado con ambos.
-  - Los dos binarios se reconstruyeron después de quitar el eslogan y el pie sobre inteligencia artificial, vaciar el arranque, corregir los días, usar el mes en curso y retirar el número de Yape de los textos; los activos de la release se reemplazaron de nuevo en la misma versión 1.0.0. Las capturas de escritorio se repitieron con la interfaz corregida.
+  - Los dos binarios se reconstruyeron después de quitar el eslogan y el pie sobre inteligencia artificial, vaciar el arranque, corregir los días, usar el mes en curso y retirar el número de Yape de los textos. En la revisión de 22 criterios se reemplazaron una última vez por los binarios con LWW y ETag, descarga del QR y actualizador en dos pasos, sin cambiar la versión 1.0.0. Las capturas de escritorio se repitieron con la interfaz corregida.
 
 ## Límites honestos
 

@@ -10,7 +10,7 @@ fn main() {
     resource.set("OriginalFilename", "astronium-desktop.exe");
     resource.set("ProductVersion", "1.0.0.0");
     resource.set("FileVersion", "1.0.0.0");
-    resource.set("LegalCopyright", "Copyright (c) 2026 eddydktslorp");
+    resource.set("LegalCopyright", "Copyright (c) 2027 eddydktslorp");
     resource
         .compile()
         .expect("no se pudieron compilar los recursos de Windows");

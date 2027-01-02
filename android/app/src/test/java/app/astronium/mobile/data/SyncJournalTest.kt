@@ -67,6 +67,59 @@ class SyncJournalTest {
     }
 
     @Test
+    fun lwwRejectsStaleRemoteAndDeleteLeavesTombstone() {
+        repository.ensureJournalBaseline(day)
+        val id = repository.addHabit(
+            "Reciente",
+            EntryMode.CHECK,
+            "",
+            1.0,
+            1.0,
+            "leaf",
+            "gold"
+        )
+        val created = repository.outboxOperations().last()
+        repository.ackOutbox(listOf(created.opId))
+
+        // Un cambio remoto anterior a la versión local no debe pisar el nombre.
+        val older = created.copy(
+            opId = "remote-old",
+            deviceId = "otro",
+            wallMs = created.wallMs - 50,
+            payload = JSONObject(created.payload.toString()).put("name", "Antiguo")
+        )
+        assertTrue(repository.applyRemoteOperation(older))
+        assertEquals("Reciente", repository.loadState(day).habits.first { it.id == id }.name)
+
+        // Una versión remota posterior sí gana (last-write-wins).
+        val newer = created.copy(
+            opId = "remote-new",
+            deviceId = "otro",
+            wallMs = created.wallMs + 100,
+            payload = JSONObject(created.payload.toString()).put("name", "Remoto")
+        )
+        assertTrue(repository.applyRemoteOperation(newer))
+        assertEquals("Remoto", repository.loadState(day).habits.first { it.id == id }.name)
+
+        repository.deleteHabit(id)
+        val deletion = repository.outboxOperations().last()
+        repository.ackOutbox(repository.outboxOperations().map { it.opId })
+        repository.rebuildFromServerOperations(listOf(deletion))
+
+        // La tombstone sobrevive al rebuild y frena una resurrección antigua.
+        val resurrect = created.copy(
+            opId = "remote-resurrect",
+            deviceId = "otro",
+            wallMs = created.wallMs - 10,
+            payload = JSONObject(created.payload.toString()).put("name", "Resucitado")
+        )
+        repository.applyRemoteOperation(resurrect)
+        val names = repository.loadState(day).habits.map { it.name }
+        assertFalse(names.contains("Resucitado"))
+        assertFalse(names.contains("Remoto"))
+    }
+
+    @Test
     fun localEditsBecomeOperations() {
         repository.ensureJournalBaseline(day)
         val id = repository.addHabit(

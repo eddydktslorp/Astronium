@@ -45,8 +45,8 @@ sin el número de Yape como texto.
 
 ## Verificación
 
-- `cargo test --workspace` → 43 pruebas, 0 fallos.
-- `.\gradlew.bat testDebugUnitTest` → 47 pruebas, 0 fallos y 1 omitida.
+- `cargo test --workspace` → 45 pruebas, 0 fallos.
+- `.\gradlew.bat testDebugUnitTest` → 48 pruebas, 0 fallos y 1 omitida.
 - `cargo build --release -p astronium-desktop` y `assembleDebug` correctos.
 - Arranque aislado del release con `ASTRONIUM_DATA_DIR` nuevo, sin
   `ASTRONIUM_DEMO`: salida 0, stdout y stderr vacíos, portada con 0 hábitos y
@@ -57,10 +57,10 @@ sin el número de Yape como texto.
 
 ## Binarios reemplazados
 
-- `astronium-desktop-1.0.0-windows-x64.exe`: 18 632 704 bytes,
-  SHA-256 `dab06fd664634c72352674152059a304c0f266e517e499ba7f1a1ba067c8e5fe`.
+- `astronium-desktop-1.0.0-windows-x64.exe`: 18 692 608 bytes,
+  SHA-256 `66294370f7de5ff0e443051463ce37dcbb4e9c4a340970f27e45c2bd87ddebbf`.
 - `astronium-1.0.0-android-debug.apk`: 19 142 251 bytes,
-  SHA-256 `3a11df7794af00f8b5e663466af9eab521ef4e860d6393eeaf0754943d2f6978`.
+  SHA-256 `032413b99f79a21923af6c0775a5de7cce4eb9e925326cf188bf65f553079aa1`.
 - `artifacts/SHA256SUMS.txt` regenerado con ambos.
 
 La firma de depuración del APK y la ausencia de certificado Authenticode no

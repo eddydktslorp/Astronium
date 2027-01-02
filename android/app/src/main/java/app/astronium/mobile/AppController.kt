@@ -541,6 +541,8 @@ class AppController(context: Context, seedDemo: Boolean) {
                     .putString("token", token)
                     .putString("server_id", pair.optString("server_id"))
                     .putString("tls_pin", pin)
+                    .remove("sync_etag")
+                    .remove("sync_cursor")
                     .apply()
                 paired = true
                 val received = executeFullSync(base, token, pin)
@@ -582,7 +584,8 @@ class AppController(context: Context, seedDemo: Boolean) {
     fun forgetHost() {
         prefs.edit()
             .remove("base_url").remove("token").remove("server_id")
-            .remove("last_sync_at").remove("tls_pin").apply()
+            .remove("last_sync_at").remove("tls_pin")
+            .remove("sync_etag").remove("sync_cursor").apply()
         syncState = SyncUiState(pending = repository.outboxCount())
     }
 
@@ -595,6 +598,7 @@ class AppController(context: Context, seedDemo: Boolean) {
             prefs.edit()
                 .putString("base_url", base)
                 .remove("token").remove("server_id").remove("tls_pin").remove("last_sync_at")
+                .remove("sync_etag").remove("sync_cursor")
                 .apply()
         }
         val pin = prefs.getString("tls_pin", null).takeIf { !it.isNullOrBlank() }
@@ -645,30 +649,58 @@ class AppController(context: Context, seedDemo: Boolean) {
     private fun executeFullSync(baseUrl: String, token: String, pin: String): Int {
         uploadLocalPhotos(baseUrl, token, pin)
         val pending = repository.outboxOperations()
-        val request = JSONObject().apply {
-            put("v", 1)
-            put("type", "request")
-            put("device_id", repository.deviceId())
-            put("cursor", JSONObject.NULL)
-            put("operations", JSONArray().apply { pending.forEach { put(it.toJson()) } })
+        val oldCursor = prefs.getString("sync_cursor", null)
+        val oldEtag = prefs.getString("sync_etag", null)
+        val response: JSONObject
+        val etag: String?
+        val rebuild: Boolean
+        if (pending.isEmpty()) {
+            val poll = SyncApi.syncPoll(baseUrl, token, oldCursor, oldEtag, pin)
+            if (poll.notModified) {
+                downloadMissingPhotos(baseUrl, token, pin)
+                return 0
+            }
+            response = poll.body ?: throw IOException("El anfitrión devolvió una respuesta vacía.")
+            etag = poll.etag
+            rebuild = oldCursor == null || response.optBoolean("full_snapshot_required", false)
+        } else {
+            val request = JSONObject().apply {
+                put("v", 1)
+                put("type", "request")
+                put("device_id", repository.deviceId())
+                put("cursor", JSONObject.NULL)
+                put("operations", JSONArray().apply { pending.forEach { put(it.toJson()) } })
+            }
+            val reply = SyncApi.sync(baseUrl, token, request, pin)
+            response = reply.body
+            etag = reply.etag
+            rebuild = true
         }
-        val response = SyncApi.sync(baseUrl, token, request, pin)
         if (response.optInt("v") != 1 || response.optString("type") != "response") {
             throw IOException("Respuesta inesperada del anfitrión.")
         }
-        val ack = response.optJSONArray("ack") ?: JSONArray()
-        val ackIds = (0 until ack.length()).map { ack.optString(it) }.toSet()
-        val missing = pending.count { it.opId !in ackIds }
-        if (missing > 0) {
-            throw IOException("El anfitrión no confirmó $missing operaciones; no se modificaron los datos locales.")
+        if (pending.isNotEmpty()) {
+            val ack = response.optJSONArray("ack") ?: JSONArray()
+            val ackIds = (0 until ack.length()).map { ack.optString(it) }.toSet()
+            val missing = pending.count { it.opId !in ackIds }
+            if (missing > 0) {
+                throw IOException("El anfitrión no confirmó $missing operaciones; no se modificaron los datos locales.")
+            }
         }
         val returned = response.getJSONArray("operations")
         val operations = ArrayList<Operation>(returned.length())
         for (index in 0 until returned.length()) {
             operations += Operation.fromJson(returned.getJSONObject(index))
         }
-        repository.rebuildFromServerOperations(operations)
+        if (rebuild) {
+            repository.rebuildFromServerOperations(operations)
+        } else {
+            operations.forEach { repository.applyRemoteOperation(it) }
+        }
         downloadMissingPhotos(baseUrl, token, pin)
+        val saved = prefs.edit().putString("sync_cursor", response.getString("cursor"))
+        if (!etag.isNullOrBlank()) saved.putString("sync_etag", etag)
+        saved.apply()
         return operations.size
     }
 

@@ -635,6 +635,22 @@ fun SettingsDialog(
     onInstallUpdate: () -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    var qrSaveMessage by remember { mutableStateOf<String?>(null) }
+    val qrSaveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("image/png")
+    ) { uri ->
+        val saved = uri != null && runCatching {
+            val bitmap = android.graphics.BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.yape_qr
+            )
+            context.contentResolver.openOutputStream(uri)?.use { output ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
+            } ?: false
+        }.getOrDefault(false)
+        qrSaveMessage = if (saved) "QR guardado." else "No se pudo guardar el QR."
+    }
     AstroDialog(onDismiss = onDismiss) {
         Column(
             Modifier
@@ -842,6 +858,21 @@ fun SettingsDialog(
                     .clip(RoundedCornerShape(14.dp))
                     .border(1.dp, AstroColors.Border, RoundedCornerShape(14.dp))
             )
+            Text(
+                "Descargar QR",
+                style = AstroType.habitSub.copy(fontWeight = FontWeight.ExtraBold, color = AstroColors.Primary),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { qrSaveLauncher.launch("astronium-apoyo-qr.png") }
+                    .padding(vertical = 7.dp, horizontal = 2.dp)
+            )
+            qrSaveMessage?.let {
+                Text(
+                    it,
+                    style = AstroType.caption.copy(color = AstroColors.InkMuted),
+                    modifier = Modifier.padding(bottom = 2.dp)
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 SUPPORT_AUTHOR_LABEL,

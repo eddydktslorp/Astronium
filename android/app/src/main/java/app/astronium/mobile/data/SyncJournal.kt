@@ -12,6 +12,15 @@ import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
 
+/**
+ * Registro de cambios y resolución de conflictos entre dispositivos.
+ *
+ * La entidad sincronizada se decide por last-write-wins (LWW) usando la
+ * tupla (wall_ms, counter, device_id, op_id) de cada operación. Borrar un
+ * hábito, un registro o una nota no elimina la versión: deja una tombstone
+ * en `entity_versions` para que un dispositivo atrasado no la resucite.
+ * Las operaciones antiguas siguen siendo idempotentes por `op_id`.
+ */
 data class Operation(
     val opId: String,
     val deviceId: String,
@@ -79,6 +88,7 @@ internal object SyncJournal {
             ContentValues().apply { put("op_id", op.opId) },
             SQLiteDatabase.CONFLICT_IGNORE
         )
+        syncEntityKey(op.kind, op.payload)?.let { rememberEntityVersion(db, it, op) }
         return op
     }
 
@@ -130,7 +140,12 @@ internal object SyncJournal {
 
         db.beginTransaction()
         try {
-            applyOperationBody(db, op)
+            observeStamp(db, op)
+            val key = syncEntityKey(op.kind, op.payload)
+            if (key == null || shouldApplyRemote(db, key, op)) {
+                applyOperationBody(db, op)
+                if (key != null) rememberEntityVersion(db, key, op)
+            }
             db.insertOrThrow(
                 "applied_ops",
                 null,
@@ -172,8 +187,14 @@ internal object SyncJournal {
             db.delete("habits", null, null)
             db.delete("diary_entries", null, null)
             db.delete("applied_ops", null, null)
+            db.delete("entity_versions", null, null)
             for (op in operations) {
-                applyOperationBody(db, op)
+                observeStamp(db, op)
+                val key = syncEntityKey(op.kind, op.payload)
+                if (key == null || shouldApplyRemote(db, key, op)) {
+                    applyOperationBody(db, op)
+                    if (key != null) rememberEntityVersion(db, key, op)
+                }
                 db.insertOrThrow(
                     "applied_ops",
                     null,
@@ -335,6 +356,62 @@ internal object SyncJournal {
             put("updated_at", Instant.now().toString())
         }
         db.insertWithOnConflict("diary_entries", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    private fun syncEntityKey(kind: String, payload: JSONObject): String? {
+        return when (kind) {
+            "habit.upsert", "habit.delete" ->
+                payload.optString("id").takeIf { it.isNotEmpty() }?.let { "habit:$it" }
+            "log.set", "log.add" -> {
+                val habitId = payload.optString("habit_id").takeIf { it.isNotEmpty() } ?: return null
+                val day = payload.optString("date").takeIf { it.isNotEmpty() } ?: return null
+                "log:$habitId:$day"
+            }
+            "diary.set", "diary.delete" ->
+                payload.optString("date").takeIf { it.isNotEmpty() }?.let { "diary:$it" }
+            else -> null
+        }
+    }
+
+    private fun shouldApplyRemote(db: SQLiteDatabase, key: String, op: Operation): Boolean {
+        db.rawQuery(
+            "SELECT wall_ms, counter, device_id, op_id FROM entity_versions WHERE entity_key = ?",
+            arrayOf(key)
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) return true
+            val wall = cursor.getLong(0)
+            val counter = cursor.getLong(1)
+            val device = cursor.getString(2)
+            val opId = cursor.getString(3)
+            return op.wallMs > wall ||
+                (op.wallMs == wall && op.counter > counter) ||
+                (op.wallMs == wall && op.counter == counter && op.deviceId > device) ||
+                (op.wallMs == wall && op.counter == counter && op.deviceId == device && op.opId > opId)
+        }
+    }
+
+    private fun rememberEntityVersion(db: SQLiteDatabase, key: String, op: Operation) {
+        db.insertWithOnConflict(
+            "entity_versions",
+            null,
+            ContentValues().apply {
+                put("entity_key", key)
+                put("wall_ms", op.wallMs)
+                put("counter", op.counter)
+                put("device_id", op.deviceId)
+                put("op_id", op.opId)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    private fun observeStamp(db: SQLiteDatabase, op: Operation) {
+        val lastWall = getMeta(db, "hlc_wall_ms")?.toLongOrNull() ?: 0L
+        val lastCounter = getMeta(db, "hlc_counter")?.toLongOrNull() ?: 0L
+        if (op.wallMs > lastWall || (op.wallMs == lastWall && op.counter > lastCounter)) {
+            setMeta(db, "hlc_wall_ms", op.wallMs.toString())
+            setMeta(db, "hlc_counter", op.counter.toString())
+        }
     }
 
     private fun getOrCreateDeviceId(db: SQLiteDatabase): String {
