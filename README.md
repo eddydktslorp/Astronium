@@ -18,7 +18,13 @@ La última versión publicada es [Astronium 1.0.0](https://github.com/eddydktslo
 
 Para saber si hay una versión nueva, usa **Ajustes → Buscar actualizaciones** en cualquiera de los dos clientes. El actualizador consulta las releases públicas de GitHub y solo descarga cuando la versión es mayor.
 
-### Compilar desde el código
+## Requisitos reales
+
+- **Para usar:** Windows 10/11 x64 o Android 8.0 o superior (API 26).
+- **Para sincronizar:** ambos dispositivos en la misma red local y la app de escritorio abierta. No hay servidor en internet.
+- **Para compilar:** Rust 1.101 en Windows, JDK 21 y SDK de Android 36. Las guías completas están en [desktop/README.md](desktop/README.md) y [android/README.md](android/README.md).
+
+## Compilar desde el código
 
 Escritorio. Se probó con Rust 1.101 en Windows:
 
@@ -50,6 +56,18 @@ cd ..\android
 
 No hay CI configurado en el repositorio; estas comprobaciones se ejecutan a mano.
 
+## Capturas de uso
+
+Son capturas de la app en ejecución; no son maquetas.
+
+| Escritorio | Android |
+| --- | --- |
+| ![Nuevo hábito con cupo semanal](screenshots/01-escritorio-cupo-semanal.png) | ![Nuevo hábito con icono y color](screenshots/04-android-nuevo-habito.png) |
+| ![Progreso por franjas horarias](screenshots/02-escritorio-progreso.png) | ![Patrón semanal en Progreso](screenshots/05-android-progreso.png) |
+| ![Emparejamiento por QR](screenshots/03-escritorio-emparejamiento-qr.png) | ![Sincronización con QR](screenshots/06-android-sincronizacion-qr.png) |
+
+[Ajustes de escritorio con actualizador, Ko-fi, QR de Yape y autoría](screenshots/07-escritorio-apoyo-y-actualizador.png).
+
 ## Uso
 
 - **Hábitos:** Sí/No o numéricos con meta mínima o máxima, paso, unidad, color e icono. La tarjeta muestra el cumplimiento del mes en curso. Se puede elegir días fijos o un cupo de 1 a 7 días por semana; también se pueden pausar o archivar sin borrar el historial.
@@ -77,30 +95,9 @@ En Windows la base se abre primero en `%APPDATA%\Astronium\astronium.db`. Si esa
 
 Para forzar una carpeta concreta se puede definir `ASTRONIUM_DATA_DIR`. En Android los datos viven en la base privada de la app y la copia automática del sistema está desactivada.
 
-## Capturas de uso
-
-Son capturas de la app en ejecución; no son maquetas.
-
-| Escritorio | Android |
-| --- | --- |
-| ![Nuevo hábito con cupo semanal](screenshots/01-escritorio-cupo-semanal.png) | ![Nuevo hábito con icono y color](screenshots/04-android-nuevo-habito.png) |
-| ![Progreso por franjas horarias](screenshots/02-escritorio-progreso.png) | ![Patrón semanal en Progreso](screenshots/05-android-progreso.png) |
-| ![Emparejamiento por QR](screenshots/03-escritorio-emparejamiento-qr.png) | ![Sincronización con QR](screenshots/06-android-sincronizacion-qr.png) |
-
-[Ajustes de escritorio con actualizador, Ko-fi, QR de Yape y autoría](screenshots/07-escritorio-apoyo-y-actualizador.png).
-
-## Apoyo
-
-Si quieres apoyar el proyecto, puedes hacerlo por una de estas dos vías. Es opcional: la app funciona igual sin aportar nada.
-
-- **Ko-fi:** [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp)
-- **Yape:** escaneando este código QR desde la app:
-
-![QR de Yape para apoyar a Astronium](desktop/crates/astronium-desktop/assets/yape-qr.png)
-
 ## Verificación
 
-- **Rust:** `cargo test --workspace` → 44 pruebas, 0 fallos.
+- **Rust:** `cargo test --workspace` → 45 pruebas, 0 fallos.
 - **Android:** `.\gradlew.bat testDebugUnitTest` → 48 pruebas, 0 fallos y 1 omitida (`LiveSyncTest`, que necesita el anfitrión encendido).
 - **Builds:** `cargo build --release -p astronium-desktop` y `assembleDebug` terminaron correctamente. El ejecutable sale con código 0 y sin texto en stdout ni stderr.
 - **Revisión de calidad:** el cotejo de los 22 puntos vigentes está en [`docs/48-revision-22-criterios.md`](docs/48-revision-22-criterios.md). Las revisiones anteriores están en [`docs/44-revision-calidad-13-puntos.md`](docs/44-revision-calidad-13-puntos.md) y [`docs/43-calidad-dakota-helper-1.0.0.md`](docs/43-calidad-dakota-helper-1.0.0.md). Siguen vigentes límites como la firma de depuración del APK.
@@ -127,3 +124,7 @@ El directorio [`docs/`](docs/) reúne 45 notas de trabajo: sincronización HTTPS
 ## Licencia y autoría
 
 Astronium es un proyecto de [eddydktslorp](https://github.com/eddydktslorp). Se distribuye bajo la **Licencia No Comercial de Astronium 1.0** (`LicenseRef-Astronium-NonCommercial-1.0`): se puede usar y compartir para fines personales, educativos, de investigación o benéficos sin ánimo de lucro, con atribución; no se permite la venta ni el uso comercial sin permiso. El texto completo está en [`LICENSE`](LICENSE).
+
+## Apoyo
+
+Este proyecto es libre y no comercial. Si te sirve, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/eddydktslorp) o con [Yape (QR)](desktop/crates/astronium-desktop/assets/yape-qr.png).
