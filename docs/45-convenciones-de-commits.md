@@ -28,3 +28,7 @@ El asunto se entiende sin leer el diff, pero el cuerpo es el que justifica la de
 La primera publicación de Astronium 1.0.0 se armó como un único commit inicial con el producto, los textos, los recursos y los binarios. El asunto es `feat: publicar Astronium 1.0.0 en Android y Windows`; el cuerpo explica por qué se añadieron el actualizador, el apoyo en Ajustes, la licencia, la autoría visible y la revisión de calidad. Las mejoras se terminaron antes de publicar la versión, así que no se inventa un historial de parches que no existió.
 
 Cuando haya cambios posteriores, cada uno debe llevar su propio commit con el mismo formato. Si en el futuro se aplasta el historial o se importa una rama, conviene revisar que los asuntos nuevos mantengan el mismo criterio antes de etiquetar una release.
+
+## Cambios de documentación posteriores
+
+Los ajustes de texto también se pueden separar por motivo: por ejemplo, `docs: ordenar el README según los criterios vigentes` reorganiza la presentación y el `docs:` siguiente registra la decisión en esta guía. No se usa un mensaje genérico como «actualizar README» porque oculta qué se cambió y por qué.
