@@ -128,3 +128,5 @@ Astronium es un proyecto de [eddydktslorp](https://github.com/eddydktslorp). Se 
 ## Apoyo
 
 Este proyecto es libre y no comercial. Si te sirve, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/eddydktslorp) o con [Yape (QR)](desktop/crates/astronium-desktop/assets/yape-qr.png).
+
+![Código QR de Yape para apoyar a Astronium](desktop/crates/astronium-desktop/assets/yape-qr.png)
